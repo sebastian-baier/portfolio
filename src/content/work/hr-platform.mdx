@@ -1,0 +1,83 @@
+export const meta = {
+  title: 'From a site tool to a business-unit platform',
+  outcome: 'A workforce planning tool for one site, now used across the entire business unit.',
+  hook: '1 site → business unit',
+  card: 'My part: UX/UI, architecture, development, code reviews and project lead, with HR at the table every week.',
+  story: 'growth',
+  facts: [
+    { label: 'Role', value: 'Lead IT Architect & IT Trainer, Bosch' },
+    { label: 'My part', value: 'UX/UI, architecture, development, code reviews, project lead' },
+    { label: 'Stack', value: 'Next.js, TypeScript, Prisma' },
+  ],
+};
+
+<ScrollStory story="growth">
+
+<Step id="context">
+
+## Context
+
+Our HR team needed a tool for strategic workforce planning. It started as an internal application, just for our site.
+
+I was involved from the very beginning. I designed the UX and the IT architecture, chose the database, the frontend framework and the ORM, and developed it together with a team. I reviewed the code and led the project.
+
+</Step>
+
+<Step id="weekly">
+
+## Every week with HR
+
+I took HR along. I advised them on their processes, not only on the software.
+
+We had weekly optimization rounds. I collected their feedback and prioritized it. My goal was that they are happy with the tool.
+
+</Step>
+
+<Step id="network">
+
+## Demos and a network across plants
+
+I won over the other plants with live demos, on site and at internal tool fairs. At the same time I built a network across plants to roll it out.
+
+</Step>
+
+<Step id="business-unit">
+
+## Result: the business unit
+
+Today the platform is used across our entire business unit, and it is popular with its users.
+
+We provide our applications to other plants as an internal service. I handle the support tickets, and I wrote the service level agreements and the operations documentation.
+
+</Step>
+
+<Step id="next">
+
+## And further
+
+It is now expanding, step by step, to further business units.
+
+</Step>
+
+</ScrollStory>
+
+<Decisions
+  items={[
+    {
+      choice: 'One Next.js application',
+      insteadOf: 'a separate frontend and API',
+      why: 'Security-relevant code runs on the server. There is no extra API that makes hosting more complicated, and many developers already know Next.js.',
+      price: 'When several applications need the same data, we build an API after all.',
+    },
+    {
+      choice: 'A database for each internal customer',
+      insteadOf: 'one database for everyone',
+      why: 'The platform handles personal data, so each customer gets a separate database. There is still one website on one domain, and Entra ID roles decide who may do what.',
+      price: 'Every change to the data model has to reach every database.',
+    },
+  ]}
+/>
+
+## What I learned
+
+The software was only half of it. The tool spread because someone sat down with its users every week and took their work seriously.

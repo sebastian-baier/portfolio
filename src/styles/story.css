@@ -1,0 +1,451 @@
+/*
+ * Scroll stories. The stage carries the current step as --step. Every element says
+ * from which step (--from) until which step (--until) it is visible. --on is 1 while
+ * an element is visible and 0 otherwise.
+ */
+
+.s {
+  --on: min(
+    clamp(0, var(--step) - var(--from) + 1, 1),
+    clamp(0, var(--until) - var(--step) + 1, 1)
+  );
+  opacity: var(--on);
+}
+
+/* A line that draws itself when it appears. */
+.s-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(clamp(0, var(--from) - var(--step), 1) * 1px);
+}
+
+/* A shape that grows into place. */
+.s-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: calc(0.3 + 0.7 * var(--on));
+}
+
+/*
+ * Old things leave quickly, then new things arrive. Entry delays apply only on the
+ * way in, so scrolling back never leaves stray parts behind.
+ */
+.story-stage[data-animate] .s {
+  transition:
+    opacity calc(0.2s + var(--on) * 0.35s) ease calc(var(--on) * (var(--delay) + 0.2s)),
+    stroke-dashoffset var(--draw) cubic-bezier(0.65, 0, 0.35, 1)
+    calc(var(--on) * (var(--delay) + 0.2s)),
+    scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--on) * (var(--delay) + 0.2s));
+}
+
+/* Growth: the loop turns once per step, and the rings zoom out from the person in the middle. */
+.growth-loop {
+  transform: rotate(calc(var(--step) * 360deg));
+}
+
+.growth-zoom {
+  transform-origin: 240px 240px;
+  transform: translate(0, 22px) scale(0.78);
+}
+
+.story-stage:is([data-step="1"], [data-step="2"], [data-step="3"]) .growth-zoom {
+  transform: scale(2);
+}
+
+.story-stage[data-step="4"] .growth-zoom {
+  transform: scale(1.2);
+}
+
+.story-stage[data-animate] .growth-loop {
+  transition: transform 1.6s ease-in-out;
+}
+
+/*
+ * Enablement: the map starts zoomed in on Nuremberg. At step 3 it pans and zooms out to
+ * Japan, and the traveller follows the line.
+ */
+.en-world {
+  opacity: 0;
+  transform: translate(var(--hub-x), var(--hub-y)) scale(4);
+}
+
+.story-stage:is([data-step="4"], [data-step="5"]) .en-world {
+  transform: none;
+}
+
+.story-stage:is([data-step="3"], [data-step="6"]) .en-world {
+  opacity: 1;
+  transform: none;
+}
+
+.en-traveller {
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+}
+
+.story-stage:is([data-step="1"], [data-step="2"]) .en-traveller {
+  offset-distance: 0%;
+}
+
+.story-stage[data-animate] :is(.en-world, .growth-zoom) {
+  transition:
+    opacity 0.8s ease,
+    transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.story-stage[data-animate][data-step="3"] .en-traveller {
+  transition: offset-distance 1.4s cubic-bezier(0.65, 0, 0.35, 1) 1.1s;
+}
+
+/* The map leaves before the boxes arrive, and returns after they are gone. */
+.story-stage[data-animate]:is([data-step="4"], [data-step="5"]) .en-world {
+  transition: opacity 0.2s ease;
+}
+
+.story-stage[data-animate][data-step="6"] .en-world {
+  transition: opacity 0.8s ease 0.25s;
+}
+
+/*
+ * The same figure walks from scene to scene in every story. The movements are short and
+ * end by themselves.
+ */
+.me {
+  transform: translate(var(--x1), var(--y1)) scale(var(--s1));
+}
+
+.story-stage[data-step="2"] .me {
+  transform: translate(var(--x2), var(--y2)) scale(var(--s2));
+}
+
+.story-stage[data-step="3"] .me {
+  transform: translate(var(--x3), var(--y3)) scale(var(--s3));
+}
+
+.story-stage[data-step="4"] .me {
+  transform: translate(var(--x4), var(--y4)) scale(var(--s4));
+}
+
+.story-stage[data-step="5"] .me {
+  transform: translate(var(--x5), var(--y5)) scale(var(--s5));
+}
+
+.story-stage[data-step="6"] .me {
+  transform: translate(var(--x6), var(--y6)) scale(var(--s6));
+}
+
+.story-stage[data-step="7"] .me {
+  transform: translate(var(--x7), var(--y7)) scale(var(--s7));
+}
+
+.story-stage[data-step="8"] .me {
+  transform: translate(var(--x8), var(--y8)) scale(var(--s8));
+}
+
+.story-text.jo-small {
+  font-size: 18px;
+}
+
+.jo-hand,
+.jo-cheer {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.story-stage[data-animate] .me {
+  transition: transform 1s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+/* Two names for the same walk, so it starts again at every step. */
+.story-stage[data-animate]:is([data-step="3"], [data-step="5"], [data-step="7"]) .me-walk {
+  animation: me-walk-a 0.33s ease-in-out 3;
+}
+
+.story-stage[data-animate]:is([data-step="2"], [data-step="4"], [data-step="6"], [data-step="8"])
+  .me-walk {
+  animation: me-walk-b 0.33s ease-in-out 3;
+}
+
+.story-stage[data-animate][data-step="4"] .jo-hand {
+  animation: jo-sway 0.5s ease-in-out 1.4s 3;
+}
+
+.story-stage[data-animate][data-step="6"] .jo-card {
+  animation: jo-card 1.4s ease-in-out 1.1s forwards;
+}
+
+.story-stage[data-animate][data-step="8"] .jo-cheer {
+  animation: jo-hop 0.5s ease-out 1.1s 3;
+}
+
+@keyframes me-walk-a {
+  50% {
+    transform: translateY(-9px) rotate(3deg);
+  }
+}
+
+@keyframes me-walk-b {
+  50% {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+}
+
+@keyframes jo-sway {
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes jo-card {
+  40%,
+  60% {
+    transform: translateX(90px);
+  }
+
+  100% {
+    transform: translate(180px, 38px);
+  }
+}
+
+@keyframes jo-hop {
+  40% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Text inside the visuals. */
+.story-text {
+  font-family: var(--font-sans);
+  font-size: 21px;
+  fill: var(--text);
+}
+
+.story-figure {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  fill: var(--navy);
+}
+
+.story-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Home page thumbnails: the finished story, without words. */
+.story-thumbnail {
+  height: 17rem;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--box);
+}
+
+.story-thumbnail :is(.story-text, .story-figure, .story-detail) {
+  display: none;
+}
+
+.story-thumbnail [stroke-width="2"] {
+  stroke-width: 3.2;
+}
+
+.story-thumbnail[data-mode="server"] {
+  visibility: hidden;
+}
+
+/* Comic strips: four pictures that appear one after the other and stay. */
+.comic-strip {
+  margin-top: 1.5rem;
+}
+
+.comic-strip ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.comic-strip li {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+
+.comic-strip svg {
+  height: auto;
+  background: var(--box);
+}
+
+.comic-strip[data-mode="server"] svg {
+  visibility: hidden;
+}
+
+.comic-strip p {
+  padding: 0.75rem 1rem 1rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.strip-text {
+  font-family: var(--font-sans), "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 28px;
+  fill: var(--text);
+}
+
+.strip-text.strip-tiny {
+  font-size: 17px;
+}
+
+.strip-text.strip-small {
+  font-size: 20px;
+}
+
+@media (min-width: 64rem) {
+  .decisions ul {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  .comic-strip ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Phones: the visual sticks to the top as a band. */
+.story-visual {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: clamp(18rem, 44svh, 24rem);
+  margin-inline: -1rem;
+  padding: 0.5rem;
+  overflow: hidden;
+  background: var(--box);
+  border-bottom: 1px solid var(--rule);
+}
+
+.story-visual .story-stage {
+  height: 100%;
+}
+
+.story[data-mode="server"] .story-visual {
+  visibility: hidden;
+}
+
+.story-step {
+  display: flex;
+  flex-direction: column;
+  min-height: 46svh;
+  padding-block: 2rem;
+}
+
+/* Decisions: why this and not something else. */
+.decisions {
+  margin-top: 4rem;
+}
+
+.decisions ul {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.decisions li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  background: var(--box);
+  border-left: 3px solid var(--coral);
+  border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
+}
+
+.decisions h3 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.skill-icon {
+  width: 9rem;
+  height: auto;
+}
+
+/* The ending: what I learned. */
+.story + h2,
+.decisions + h2 {
+  margin-top: 3rem;
+}
+
+.story + h2::before,
+.decisions + h2::before {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 2px;
+  margin-bottom: 1.5rem;
+  background: var(--coral);
+}
+
+.story + h2 + p,
+.decisions + h2 + p {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--navy);
+}
+
+@media (min-width: 40rem) {
+  .story-visual {
+    margin-inline: -2rem;
+  }
+
+  .story + h2,
+  .decisions + h2 {
+    margin-top: 6rem;
+  }
+}
+
+/* Laptops, and phones held sideways: text and visual side by side. */
+@media (min-width: 64rem), (min-width: 40rem) and (orientation: landscape) {
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .story-visual {
+    --height: min(36rem, 72vh, 100svh - 2rem);
+    order: 2;
+    align-self: start;
+    top: calc(50svh - var(--height) / 2);
+    height: var(--height);
+    margin-inline: 0;
+    padding: 1rem;
+    border: 0;
+    border-radius: 1rem;
+  }
+
+  .story-step {
+    justify-content: center;
+    min-height: clamp(22rem, 60vh, 34rem);
+  }
+
+  .story-step:first-child {
+    justify-content: start;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .story-step {
+    min-height: 0;
+    padding-block: 1rem;
+  }
+}
+
+@media print {
+  .story-visual {
+    position: static;
+    height: 30rem;
+  }
+}

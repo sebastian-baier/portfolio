@@ -1,0 +1,69 @@
+export const meta = {
+  title: 'From a machine error to a suggested next step',
+  outcome:
+    'A dashboard for a manufacturing line. It shows every machine, and a language model suggests a step when one has an error.',
+  hook: 'Error → next step',
+  card: 'My part: architecture, development with a team, code reviews and project lead.',
+  story: 'maintenance',
+  facts: [
+    { label: 'Role', value: 'Lead IT Architect & IT Trainer, Bosch' },
+    { label: 'My part', value: 'Architecture, development with a team, code reviews, project lead' },
+  ],
+};
+
+<ScrollStory story="maintenance">
+
+<Step id="context">
+
+## Context
+
+For our manufacturing line we built a web dashboard that shows every machine.
+
+</Step>
+
+<Step id="error">
+
+## When a machine has an error
+
+The dashboard shows which machine it is.
+
+</Step>
+
+<Step id="request">
+
+## Connected to the service request
+
+The error is connected to the service requests for that machine.
+
+</Step>
+
+<Step id="suggestion">
+
+## A suggestion from a language model
+
+The dashboard reads the error message. A language model then recommends a step that could fix it.
+
+</Step>
+
+<Step id="result">
+
+## My part
+
+It is the same kind of work as the HR platform. I designed the IT architecture, developed it together with a team, reviewed the code and led the project.
+
+The dashboard runs as an internal application today.
+
+</Step>
+
+</ScrollStory>
+
+<Decisions
+  items={[
+    {
+      choice: 'The language model only suggests',
+      insteadOf: 'acting on its own',
+      why: 'Mistakes at a machine have consequences. A person decides what to do.',
+      price: 'It is slower than doing it automatically.',
+    },
+  ]}
+/>

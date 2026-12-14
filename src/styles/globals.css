@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "./story.css" layer(components);
+
+:root {
+  --navy: #2d3e5b;
+  --coral: #db9291; /* rules and fills only: 2.5:1 on white, 4.4:1 on navy */
+  --coral-strong: #a85656;
+  --coral-light: #ebb9b8; /* text on navy */
+  --idle: #c5cbd3;
+  --land: #e2e6eb;
+  --text: #242424;
+  --muted: #4d4d4d;
+  --rule: #ededed;
+  --box: #f7f8f8;
+  --bg: #ffffff;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-coral: var(--coral);
+  --color-coral-strong: var(--coral-strong);
+  --color-coral-light: var(--coral-light);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-box: var(--box);
+  --font-sans: var(--font-lato), Calibri, Arial, sans-serif;
+  --font-serif: var(--font-crimson), Georgia, serif;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .container-x {
+      padding-inline: 2rem;
+    }
+  }
+
+  .label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    font-kerning: none;
+    text-transform: uppercase;
+    color: var(--coral-strong);
+  }
+
+  .label-on-navy {
+    color: var(--coral-light);
+  }
+
+  .legal h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .legal p {
+    margin-block: 0.5rem;
+  }
+
+  .legal a {
+    color: var(--navy);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

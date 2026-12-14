@@ -1,0 +1,86 @@
+export const meta = {
+  title: 'AI trainings, and what people did with them',
+  outcome:
+    'Workshops, half-day sessions and coaching, including two weeks on site in Japan. Participants went on to automate their own work.',
+  hook: '~30 trainings',
+  card: 'I designed and delivered them, including two weeks on site in Japan. Participants went on to automate their own work.',
+  story: 'enablement',
+  facts: [
+    { label: 'Role', value: 'Lead IT Architect & IT Trainer, Bosch' },
+    { label: 'My part', value: 'Designed and delivered the trainings' },
+    { label: 'Period', value: 'since 2025' },
+  ],
+};
+
+<ScrollStory story="enablement">
+
+<Step id="context">
+
+## Context
+
+Since 2025 I have been designing and delivering trainings on Claude Code, AI agents, local AI setups and workflow automation.
+
+</Step>
+
+<Step id="formats">
+
+## Formats and audiences
+
+Workshops, half-day sessions and 1:1 coaching, in German and English.
+
+For developers, apprentices, business departments and executives. I also built a complete AI curriculum with a story line.
+
+</Step>
+
+<Step id="japan">
+
+## Two weeks in Japan
+
+I delivered a two-week AI training on site in Japan, enabling teams to work with automation and agentic AI.
+
+</Step>
+
+<Step id="participants">
+
+## What participants did
+
+Participants introduced local AI for exam preparation, Excel automations and AI-assisted training material.
+
+</Step>
+
+<Step id="system">
+
+## A content system for people and AI
+
+I designed the content architecture for our apprentice training: around 300 learning units for 4 professions, with templates, rules and context files for AI agents. It works like a small headless CMS: the content lives in plain text files, and my own compiler turns it into pages.
+
+An author picks the topic and an AI agent drafts. The author edits and releases it, and automated checks block mistakes before anything is committed.
+
+I also built a course template for people without coding skills, who create e-learning courses by talking to an AI assistant. Our training center for Asia uses it.
+
+</Step>
+
+<Step id="result">
+
+## Result
+
+Around 30 trainings so far. Participants went on to automate their own work.
+
+</Step>
+
+</ScrollStory>
+
+<Decisions
+  items={[
+    {
+      choice: 'Learning units as Markdown in Git',
+      insteadOf: 'writing directly in the learning platform',
+      why: 'Every unit has versions, reviews and automated checks, and AI agents can work with it.',
+      price: 'Authors have to learn Git.',
+    },
+  ]}
+/>
+
+## What I learned
+
+A training works when people leave with something of their own that they keep using.

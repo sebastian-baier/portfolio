@@ -1,0 +1,97 @@
+export const meta = {
+  title: 'From one idea to a web development unit',
+  outcome:
+    'Started on my own initiative. Today it has over 15 people and runs more than 10 internal web applications, five of them also used at other Bosch plants.',
+  hook: '1 idea → a team',
+  card: 'My part: the idea, the teaching, one template, CI/CD and code review standards. Started on my own initiative.',
+  story: 'journey',
+  facts: [
+    { label: 'Role', value: 'Lead IT Architect & IT Trainer, Bosch' },
+    { label: 'My part', value: 'Idea, teaching, template, CI/CD, code review standards' },
+  ],
+};
+
+<ScrollStory story="journey">
+
+<Step id="start">
+
+## It started with me
+
+I started the web development unit at our site on my own initiative.
+
+</Step>
+
+<Step id="idea">
+
+## An idea
+
+Our new recruits could learn development the way professionals work.
+
+</Step>
+
+<Step id="pitch">
+
+## Said out loud
+
+"Let's get our new recruits fit in development, like pros!"
+
+</Step>
+
+<Step id="teach">
+
+## Teaching
+
+I taught them, with a hands-on onboarding concept that gets new developers productive quickly.
+
+</Step>
+
+<Step id="template">
+
+## One template
+
+First came one template. We use it for every web application. I built the CI/CD pipelines with GitHub Actions and custom scripts.
+
+</Step>
+
+<Step id="code">
+
+## Programming together
+
+We programmed together. I introduced code review standards, and we talked about project management too.
+
+</Step>
+
+<Step id="hr">
+
+## A tool that could help us
+
+Several projects ran at the same time. One started as an idea for a tool that could help us. I talked it through with HR and advised them.
+
+</Step>
+
+<Step id="team">
+
+## The unit today
+
+The unit now has over 15 people. It develops and runs more than 10 internal web applications, and five of them are also used at other Bosch plants. I am its technical lead and coach.
+
+</Step>
+
+</ScrollStory>
+
+<Decisions
+  items={[
+    {
+      choice: 'One template of our own',
+      insteadOf: 'starting every application from zero',
+      why: 'The libraries are chosen and the basics are built, so every new application starts much faster.',
+      price: 'The template needs to be maintained like an application.',
+    },
+    {
+      choice: 'Self-hosting with Coolify',
+      insteadOf: 'internal servers without Docker',
+      why: 'Before, we set up our internal servers without Docker. That was cumbersome, above all when an application had to move. Now there is one way for all applications.',
+      price: 'We run it ourselves.',
+    },
+  ]}
+/>
