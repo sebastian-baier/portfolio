@@ -1,4 +1,4 @@
-// Fails while the built site still contains a placeholder. Runs in the Docker build.
+// Fails while the built site still contains a placeholder. Runs in every Vercel build.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

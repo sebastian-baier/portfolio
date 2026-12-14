@@ -21,16 +21,16 @@ On the home page, each story plays once in small when its card comes into view. 
 
 ## Choices
 
-- Static export, served by nginx. No server code, no database, nothing to patch at runtime.
+- Static export, hosted on Vercel. No server code, no database, nothing to patch at runtime.
 - No cookies, no tracking, no requests to other hosts. Fonts are downloaded at build time and served from the site. A browser test fails if a page loads anything from another host.
 - Case studies are MDX files with typed metadata in `src/content/work/`. Skills, projects and contact data are plain TypeScript.
-- Facts that are still missing are written as `PLACEHOLDER`. `pnpm launch:check` fails while one is left, and so does the Docker build.
+- Facts that are still missing are written as `PLACEHOLDER`. `pnpm launch:check` fails while one is left, and so does the Vercel build.
 - All colours live in `src/styles/globals.css`. A unit test checks the contrast of the text colours against their backgrounds.
 - Internal links are plain `<a>` tags. On Windows, the static export of Next.js 16.4 writes the prefetch files under the wrong names, so `next/link` caused 404s.
 
 ## Stack
 
-Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, MDX, Biome, Vitest, Playwright, pnpm, Docker with nginx.
+Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, MDX, Biome, Vitest, Playwright, pnpm, Vercel.
 
 ## Run it
 
@@ -53,12 +53,7 @@ The browser tests run against `out/`, so build first. They run in a desktop and 
 
 ## Deploy
 
-```sh
-docker build -t baier-codes .
-docker run -p 8080:80 baier-codes
-```
-
-The image builds the site, runs `pnpm launch:check` and copies `out/` into nginx. TLS ends at the proxy in front of the container. nginx caches hashed assets for a year, sends HTML with `no-cache` and keeps no access log.
+Vercel deploys every push to `main`. `vercel.json` runs `pnpm build && pnpm launch:check`, so a deploy fails while a placeholder is left, and sets the security headers. Vercel Analytics and Speed Insights stay off, so the site loads nothing from Vercel at runtime.
 
 ## Layout
 
