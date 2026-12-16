@@ -83,3 +83,25 @@ build:
     paths:
       - out/
     expire_in: 1 week
+
+# Browser tests against the out/ from the build job. The image brings the browsers;
+# keep its tag in step with @playwright/test in pnpm-lock.yaml.
+e2e:
+  extends: .pnpm
+  stage: e2e
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
+  needs:
+    - build
+  variables:
+    PLAYWRIGHT_HTML_OPEN: never
+    PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/e2e.xml
+  script:
+    - pnpm test:e2e --reporter=line,html,junit
+  artifacts:
+    when: always
+    expose_as: Playwright report
+    paths:
+      - playwright-report/
+    reports:
+      junit: reports/e2e.xml
+    expire_in: 1 week
