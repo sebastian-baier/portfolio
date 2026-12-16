@@ -24,6 +24,7 @@ default:
 
 variables:
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
 
 # Base for every job that needs the packages: pnpm comes from corepack,
 # packages come from the cached store instead of the registry.
@@ -71,3 +72,14 @@ test:
     when: always
     reports:
       junit: reports/unit.xml
+
+# Builds the site once. The end-to-end tests, the review app and Pages all use this out/.
+build:
+  extends: .pnpm
+  stage: build
+  script:
+    - pnpm build
+  artifacts:
+    paths:
+      - out/
+    expire_in: 1 week
