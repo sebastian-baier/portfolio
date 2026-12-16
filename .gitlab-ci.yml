@@ -60,3 +60,14 @@ check:
     - pnpm lint
     - pnpm format:check
     - pnpm typecheck
+
+# The JUnit report puts the test results into the merge request.
+test:
+  extends: .pnpm
+  stage: test
+  script:
+    - pnpm test --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: reports/unit.xml
