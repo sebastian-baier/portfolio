@@ -51,3 +51,12 @@ install:
     - pnpm config set store-dir .pnpm-store
   script:
     - pnpm install --frozen-lockfile
+
+# The fast checks first: if they fail, the slower jobs do not start.
+check:
+  extends: .pnpm
+  stage: check
+  script:
+    - pnpm lint
+    - pnpm format:check
+    - pnpm typecheck
