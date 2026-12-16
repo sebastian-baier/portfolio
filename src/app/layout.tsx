@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.name, template: `%s · ${site.name}` },
   description: 'Software architect and trainer in Nuremberg. Building software. Enabling people.',
+  // Copies of the site other than baier.codes are built with SITE_NOINDEX, so search engines skip them.
+  robots: process.env.SITE_NOINDEX ? { index: false } : undefined,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
