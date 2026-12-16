@@ -98,6 +98,10 @@ e2e:
   variables:
     PLAYWRIGHT_HTML_OPEN: never
     PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/e2e.xml
+  before_script:
+    # The Playwright image ships Node without corepack.
+    - npm install --global corepack
+    - !reference [.pnpm, before_script]
   script:
     - pnpm test:e2e --reporter=line,html,junit
   artifacts:
