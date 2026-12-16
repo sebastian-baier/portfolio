@@ -99,9 +99,11 @@ e2e:
     PLAYWRIGHT_HTML_OPEN: never
     PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/e2e.xml
   before_script:
-    # The Playwright image ships Node without corepack.
-    - npm install --global corepack
-    - !reference [.pnpm, before_script]
+    # The Playwright image ships Node without corepack, and installing corepack clashes
+    # with its yarn. So pnpm comes from npm, in the version package.json pins.
+    - npm install --global "$(node -p 'require("./package.json").packageManager')"
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile --prefer-offline
   script:
     - pnpm test:e2e --reporter=line,html,junit
   artifacts:
