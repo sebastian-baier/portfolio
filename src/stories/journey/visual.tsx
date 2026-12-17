@@ -52,7 +52,7 @@ export function JourneyVisual() {
       {/* 3: said out loud */}
       <g {...show(3, 3, 500)}>
         <Bubble x={150} y={70} width={306} height={124} tail="M176 190L146 236L214 190Z" />
-        {['Let’s get our new recruits', 'fit in development,', 'like pros!'].map((line, i) => (
+        {['Let’s teach our', 'apprentices to code', 'like pros!'].map((line, i) => (
           <text
             key={line}
             {...show(3, 3, 800 + i * 350)}
@@ -250,7 +250,7 @@ export function JourneyVisual() {
       />
 
       <Caption from={1} until={1}>
-        it started with me
+        how it started
       </Caption>
       <Caption from={2} until={2}>
         an idea
@@ -265,7 +265,7 @@ export function JourneyVisual() {
         programming together
       </Caption>
       <Caption from={7} until={7}>
-        a tool that could help us
+        an idea for HR
       </Caption>
       <Caption from={8} until={99}>
         the web development unit
