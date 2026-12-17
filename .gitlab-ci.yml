@@ -1,0 +1,213 @@
+# Runs next to GitHub Actions and Vercel. Checks every change, gives each merge request
+# its own preview and publishes the default branch to GitLab Pages.
+
+# One pipeline per push: a merge request pipeline while a merge request is open,
+# a branch pipeline otherwise.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - install
+  - check
+  - test
+  - build
+  - e2e
+  - review
+  - pages
+
+default:
+  image: node:22-bookworm-slim
+
+variables:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+# Base for every job that needs the packages: pnpm comes from corepack,
+# packages come from the cached store instead of the registry.
+.pnpm:
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull
+  before_script:
+    - corepack enable
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile --prefer-offline
+
+# Fills the cache once per lockfile, so the jobs after it skip the downloads.
+install:
+  extends: .pnpm
+  stage: install
+  cache:
+    policy: pull-push
+  before_script:
+    - corepack enable
+    - pnpm config set store-dir .pnpm-store
+  script:
+    - pnpm install --frozen-lockfile
+
+# The fast checks first: if they fail, the slower jobs do not start.
+check:
+  extends: .pnpm
+  stage: check
+  script:
+    - pnpm lint
+    - pnpm format:check
+    - pnpm typecheck
+
+# The JUnit report puts the test results into the merge request.
+test:
+  extends: .pnpm
+  stage: test
+  script:
+    - pnpm test --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: reports/unit.xml
+
+# Builds the site once. The end-to-end tests, the review app and Pages all use this out/.
+build:
+  extends: .pnpm
+  stage: build
+  variables:
+    # Nothing built here goes to baier.codes, so every copy stays out of search engines.
+    SITE_NOINDEX: "1"
+  script:
+    - pnpm build
+  artifacts:
+    paths:
+      - out/
+    expire_in: 1 week
+
+# Browser tests against the out/ from the build job. The image brings the browsers;
+# keep its tag in step with @playwright/test in pnpm-lock.yaml.
+e2e:
+  extends: .pnpm
+  stage: e2e
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
+  needs:
+    - build
+  variables:
+    PLAYWRIGHT_HTML_OPEN: never
+    PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/e2e.xml
+    # Desktop and phone run the same tests. The project name keeps them apart in the report.
+    PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME: "1"
+  before_script:
+    # The Playwright image ships Node without corepack, and installing corepack clashes
+    # with its yarn. So pnpm comes from npm, in the version package.json pins.
+    - npm install --global "$(node -p 'require("./package.json").packageManager')"
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile --prefer-offline
+  script:
+    - pnpm test:e2e --reporter=line,html,junit
+  artifacts:
+    when: always
+    expose_as: Playwright report
+    paths:
+      - playwright-report/
+    reports:
+      junit: reports/e2e.xml
+    expire_in: 1 week
+
+# Vercel CLI for the review app. Its jobs run only in merge request pipelines.
+# VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID come from the project's CI/CD variables.
+.vercel:
+  variables:
+    VERCEL_TELEMETRY_DISABLED: "1"
+  before_script:
+    - npm install --global vercel@69.2.0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Each merge request gets its own preview of the tested out/ on Vercel.
+review:
+  extends: .vercel
+  stage: review
+  needs:
+    - build
+    - job: e2e
+      artifacts: false
+  script:
+    # Same headers as baier.codes plus noindex, and no build command: out/ is already built.
+    - |
+      node -e '
+        const config = require("./vercel.json");
+        delete config.buildCommand;
+        config.headers[0].headers.push({ key: "X-Robots-Tag", value: "noindex" });
+        require("fs").writeFileSync("out/vercel.json", JSON.stringify(config));
+      '
+    - vercel deploy out --yes --meta gitlabMr="$CI_MERGE_REQUEST_IID" --meta gitlabSha="$CI_COMMIT_SHA"
+    # The meta data finds this exact deployment again. Its URL becomes the environment URL.
+    - export REVIEW_URL="$(vercel list --meta gitlabSha="$CI_COMMIT_SHA" | head -n 1)"
+    - test -n "$REVIEW_URL"
+    - echo "REVIEW_URL=$REVIEW_URL" > review.env
+    # Smoke test: the pages answer, and unknown paths get the 404 page.
+    - |
+      node -e '
+        const checks = [["/", 200], ["/work/hr-platform/", 200], ["/impressum/", 200], ["/no-such-page/", 404]];
+        (async () => {
+          for (const [path, expected] of checks) {
+            const { status } = await fetch(process.env.REVIEW_URL + path);
+            console.log(status, path);
+            if (status !== expected) process.exit(1);
+          }
+        })();
+      '
+  artifacts:
+    reports:
+      dotenv: review.env
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    url: $REVIEW_URL
+    on_stop: stop_review
+    auto_stop_in: 1 week
+
+# Removes every preview of the merge request: when it is merged or closed, when someone
+# presses Stop under Operate > Environments, or a week after the last deployment.
+stop_review:
+  extends: .vercel
+  stage: review
+  needs:
+    - job: review
+      artifacts: false
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - URLS="$(vercel list --meta gitlabMr="$CI_MERGE_REQUEST_IID")"
+    - echo "Removing $URLS"
+    - |
+      for url in $URLS; do
+        vercel remove "$url" --confirm-name "$url"
+      done
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    action: stop
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+  allow_failure: true
+
+# Publishes the tested out/ of the default branch to GitLab Pages.
+publish-pages:
+  stage: pages
+  needs:
+    - build
+    - job: e2e
+      artifacts: false
+  script:
+    - echo "Publishing out/ to $CI_PAGES_URL"
+  pages:
+    publish: out
+  environment:
+    name: gitlab-pages
+    url: $CI_PAGES_URL
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
