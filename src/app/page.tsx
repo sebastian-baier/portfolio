@@ -43,8 +43,8 @@ export default function HomePage() {
             </div>
           </div>
           <p className="mt-6 max-w-3xl">
-            Lead IT Architect & IT Trainer at Bosch in Nuremberg. IT architect and trainer since
-            2020. I build web applications and help teams get productive with new technology.
+            Lead IT Architect & IT Trainer at Bosch in Nuremberg, since 2020. I build web
+            applications and help people use new technology in their daily work.
           </p>
           <ul className="mt-8 grid max-w-5xl grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
             {heroFacts.map(({ value, label }) => (
@@ -62,9 +62,9 @@ export default function HomePage() {
           <div className="mt-12 border-t border-white/25 pt-8">
             <h2 className="label label-on-navy mb-3">What drives me</h2>
             <p className="max-w-4xl font-serif text-xl italic leading-snug sm:text-2xl">
-              I love building new products that are fun to use and easy to handle. On the way to the
-              best product I can deliver, I take my customers along and advise them. And I love
-              seeing my team get better step by step and have fun at work.{' '}
+              I love building products that are easy and fun to use. I involve the people who’ll use
+              them from day one, and I advise them along the way. And I love seeing my team get
+              better step by step and have fun at work.{' '}
               <span className="text-coral-light not-italic">Let’s go!</span>
             </p>
           </div>
