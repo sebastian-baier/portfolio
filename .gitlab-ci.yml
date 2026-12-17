@@ -114,3 +114,81 @@ e2e:
     reports:
       junit: reports/e2e.xml
     expire_in: 1 week
+
+# Vercel CLI for the review app. Its jobs run only in merge request pipelines.
+# VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID come from the project's CI/CD variables.
+.vercel:
+  variables:
+    VERCEL_TELEMETRY_DISABLED: "1"
+  before_script:
+    - npm install --global vercel@69.2.0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Each merge request gets its own preview of the tested out/ on Vercel.
+review:
+  extends: .vercel
+  stage: review
+  needs:
+    - build
+    - job: e2e
+      artifacts: false
+  script:
+    # Same headers as baier.codes plus noindex, and no build command: out/ is already built.
+    - |
+      node -e '
+        const config = require("./vercel.json");
+        delete config.buildCommand;
+        config.headers[0].headers.push({ key: "X-Robots-Tag", value: "noindex" });
+        require("fs").writeFileSync("out/vercel.json", JSON.stringify(config));
+      '
+    - vercel deploy out --yes --meta gitlabMr="$CI_MERGE_REQUEST_IID" --meta gitlabSha="$CI_COMMIT_SHA"
+    # The meta data finds this exact deployment again. Its URL becomes the environment URL.
+    - export REVIEW_URL="$(vercel list --meta gitlabSha="$CI_COMMIT_SHA" | head -n 1)"
+    - test -n "$REVIEW_URL"
+    - echo "REVIEW_URL=$REVIEW_URL" > review.env
+    # Smoke test: the pages answer, and unknown paths get the 404 page.
+    - |
+      node -e '
+        const checks = [["/", 200], ["/work/hr-platform/", 200], ["/impressum/", 200], ["/no-such-page/", 404]];
+        (async () => {
+          for (const [path, expected] of checks) {
+            const { status } = await fetch(process.env.REVIEW_URL + path);
+            console.log(status, path);
+            if (status !== expected) process.exit(1);
+          }
+        })();
+      '
+  artifacts:
+    reports:
+      dotenv: review.env
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    url: $REVIEW_URL
+    on_stop: stop_review
+    auto_stop_in: 1 week
+
+# Removes every preview of the merge request: when it is merged or closed, when someone
+# presses Stop under Operate > Environments, or a week after the last deployment.
+stop_review:
+  extends: .vercel
+  stage: review
+  needs:
+    - job: review
+      artifacts: false
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - URLS="$(vercel list --meta gitlabMr="$CI_MERGE_REQUEST_IID")"
+    - echo "Removing $URLS"
+    - |
+      for url in $URLS; do
+        vercel remove "$url" --confirm-name "$url"
+      done
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    action: stop
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+  allow_failure: true
