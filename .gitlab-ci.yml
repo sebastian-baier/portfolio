@@ -98,6 +98,8 @@ e2e:
   variables:
     PLAYWRIGHT_HTML_OPEN: never
     PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/e2e.xml
+    # Desktop and phone run the same tests. The project name keeps them apart in the report.
+    PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME: "1"
   before_script:
     # The Playwright image ships Node without corepack, and installing corepack clashes
     # with its yarn. So pnpm comes from npm, in the version package.json pins.
@@ -192,3 +194,20 @@ stop_review:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: manual
   allow_failure: true
+
+# Publishes the tested out/ of the default branch to GitLab Pages.
+publish-pages:
+  stage: pages
+  needs:
+    - build
+    - job: e2e
+      artifacts: false
+  script:
+    - echo "Publishing out/ to $CI_PAGES_URL"
+  pages:
+    publish: out
+  environment:
+    name: gitlab-pages
+    url: $CI_PAGES_URL
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
