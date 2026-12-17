@@ -30,7 +30,7 @@ On the home page, each story plays once in small when its card comes into view. 
 
 ## Stack
 
-Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, MDX, Biome, Vitest, Playwright, pnpm, Vercel.
+Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, MDX, Biome, Vitest, Playwright, pnpm, Vercel, GitLab CI.
 
 ## Run it
 
@@ -54,6 +54,36 @@ The browser tests run against `out/`, so build first. They run in a desktop and 
 ## Deploy
 
 Vercel deploys every push to `main`. `vercel.json` runs `pnpm build && pnpm launch:check`, so a deploy fails while a placeholder is left, and sets the security headers. Vercel Analytics and Speed Insights stay off, so the site loads nothing from Vercel at runtime.
+
+## CI on GitLab
+
+The repository also lives on [GitLab](https://gitlab.com/sebastian.baier12/portfolio), with a second pipeline in `.gitlab-ci.yml`. GitHub Actions and the Vercel deploy above stay as they are.
+
+| Stage   | Job                     | What it does                                                                         |
+| ------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| install | `install`               | Fills the pnpm cache once per lockfile                                               |
+| check   | `check`                 | Biome lint, format check, typecheck                                                  |
+| test    | `test`                  | Vitest, with a JUnit report in the merge request                                     |
+| build   | `build`                 | Static export with `noindex`, `out/` kept as an artifact                             |
+| e2e     | `e2e`                   | Playwright against that `out/`, in the Playwright image, with HTML and JUnit reports |
+| review  | `review`, `stop_review` | A preview per merge request, removed again automatically                             |
+| pages   | `publish-pages`         | `main` on [GitLab Pages](https://portfolio-da93fc.gitlab.io)                         |
+
+The site is built once. The tests, the preview and Pages all use the same `out/`.
+
+### Review environments
+
+- Every merge request deploys its tested `out/` to Vercel as a preview, tagged with the merge request number. A smoke test checks four paths. The preview becomes the environment `review/<branch>`, linked from the merge request.
+- `stop_review` removes every preview of the merge request. GitLab runs it when the merge request is merged or closed, when someone presses Stop, and a week after the last deploy (`auto_stop_in`).
+- Previews go to a separate Vercel project. Its token cannot touch baier.codes. It is a masked CI/CD variable, not a protected one, because protected variables do not reach merge request branches.
+- Why not GitLab Pages for the previews: parallel Pages deployments need a paid tier.
+- Nothing this pipeline builds goes to baier.codes, so every page it builds carries `noindex`.
+
+Measured on 17 December 2026: a merge request pipeline runs 7 jobs in about 7 minutes. A pipeline on `main` runs the same checks and publishes to Pages in about 6 minutes. Each run covers 100 tests: 14 unit tests and 86 end-to-end tests.
+
+![A merge request with its pipeline, test summary and review app](.gitlab/readme/merge-request.png)
+
+![The environments page with a review environment and GitLab Pages](.gitlab/readme/environments.png)
 
 ## Layout
 
