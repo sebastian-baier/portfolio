@@ -79,9 +79,9 @@ The site is built once. The tests, the preview and Pages all use the same `out/`
 - Why not GitLab Pages for the previews: parallel Pages deployments need a paid tier.
 - Nothing this pipeline builds goes to baier.codes, so every page it builds carries `noindex`.
 
-Measured on 17 December 2026: a merge request pipeline runs 7 jobs in about 7 minutes, a pipeline on `main` runs 6 jobs in about 6 minutes. Each run covers 100 tests: 14 unit tests and 86 end-to-end tests.
+Measured on 17 December 2026: a merge request pipeline runs 7 jobs in about 7 minutes. A pipeline on `main` runs the same checks and publishes to Pages in about 6 minutes. Each run covers 100 tests: 14 unit tests and 86 end-to-end tests.
 
-![The pipeline of a merge request in GitLab](.gitlab/readme/pipeline.png)
+![A merge request with its pipeline, test summary and review app](.gitlab/readme/merge-request.png)
 
 ![The environments page with a review environment and GitLab Pages](.gitlab/readme/environments.png)
 
