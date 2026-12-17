@@ -18,6 +18,11 @@ export function ContactLinks() {
           GitHub
         </a>
       </li>
+      <li>
+        <a href={site.gitlab} className="py-2 underline underline-offset-4">
+          GitLab
+        </a>
+      </li>
     </ul>
   );
 }
