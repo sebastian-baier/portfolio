@@ -265,7 +265,7 @@ export function JourneyVisual() {
         programming together
       </Caption>
       <Caption from={7} until={7}>
-        a tool that could help us
+        an idea for HR
       </Caption>
       <Caption from={8} until={99}>
         the web development unit
