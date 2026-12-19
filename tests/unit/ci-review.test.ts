@@ -92,6 +92,12 @@ describe('clean', () => {
   it('keeps model text from adding HTML or mentioning people', () => {
     expect(clean('<img src=x> ping @someone\nnow')).toBe('&lt;img src=x> ping @\u200bsomeone now');
   });
+
+  it('blacks out anything that looks like an API key or a GitHub token', () => {
+    const key = `sk-ant-api03-${'x'.repeat(40)}`;
+    const token = `ghs_${'a1'.repeat(18)}`;
+    expect(clean(`found ${key} and ${token} here`)).toBe('found [redacted] and [redacted] here');
+  });
 });
 
 describe('failureReason', () => {

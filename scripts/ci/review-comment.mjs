@@ -16,10 +16,16 @@ const GUARDED = [
   /^package\.json$/,
 ];
 const ICONS = { passed: '✅', failed: '❌', skipped: '⏭️', cancelled: '⚪', 'not run': '⚪' };
+// Anthropic API keys and GitHub tokens. The agent should never see one; if it does, it stays out.
+const SECRETS = /sk-ant-[\w-]{8,}|gh[pousr]_\w{20,}|github_pat_\w{20,}/g;
 
-/** Model text goes into a public comment: one line, no HTML, no @mentions, limited length. */
+/**
+ * Model text goes into a public comment: one line, no secrets, no HTML, no @mentions,
+ * limited length.
+ */
 export function clean(text) {
   const line = String(text ?? '')
+    .replace(SECRETS, '[redacted]')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/</g, '&lt;')
