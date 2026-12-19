@@ -640,8 +640,8 @@
   color: var(--navy);
 }
 
-.notes dt {
-  margin-top: 0.5rem;
+.notes p {
+  max-width: 42.5rem;
 }
 
 /* The ending: what I learned. */

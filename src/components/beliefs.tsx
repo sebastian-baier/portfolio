@@ -9,23 +9,19 @@ export function Beliefs({ items }: { items: string[] }) {
   );
 }
 
-type Note = { topic: string; research: string; view: string; change: string };
+type Note = { topic: string; excerpt: string };
 
-/** A topic from my research notes: what the research says, what I think, what I changed. */
+/**
+ * A topic from my research notes, with one short paragraph: what the research says,
+ * what I think, what I changed.
+ */
 export function ResearchNotes({ notes }: { notes: Note[] }) {
   return (
     <ul className="notes">
-      {notes.map(({ topic, research, view, change }) => (
+      {notes.map(({ topic, excerpt }) => (
         <li key={topic}>
           <h4>{topic}</h4>
-          <dl>
-            <dt className="label">What the research says</dt>
-            <dd>{research}</dd>
-            <dt className="label">My view</dt>
-            <dd>{view}</dd>
-            <dt className="label">What I changed</dt>
-            <dd>{change}</dd>
-          </dl>
+          <p>{excerpt}</p>
         </li>
       ))}
     </ul>
