@@ -7,6 +7,7 @@ test-results/
 playwright-report/
 screenshots/
 .scratch/
+ci-results/
 *.tsbuildinfo
 .env*
 .DS_Store

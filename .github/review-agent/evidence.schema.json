@@ -1,0 +1,63 @@
+{
+  "title": "PR evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "changes", "risks", "look_here", "not_checked"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One or two sentences: what the pull request changes, and what the check results mean for it."
+    },
+    "changes": {
+      "type": "array",
+      "description": "What changed, grouped by area. At most 8 entries.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["area", "what"],
+        "properties": {
+          "area": {
+            "type": "string",
+            "description": "A path or folder, for example src/content/work/"
+          },
+          "what": { "type": "string" }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "description": "Problems that remain after the checks. At most 6, the most severe first. Empty when there are none.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "risk", "evidence"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "risk": { "type": "string" },
+          "evidence": {
+            "type": "string",
+            "description": "Where it shows: path:line, a rule such as R7, or the name of a check."
+          }
+        }
+      }
+    },
+    "look_here": {
+      "type": "array",
+      "description": "Places a person should read before merging. At most 5.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "reason"],
+        "properties": {
+          "path": { "type": "string", "description": "A path, with :line when known." },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "not_checked": {
+      "type": "array",
+      "description": "What neither the checks nor the agent could verify.",
+      "items": { "type": "string" }
+    }
+  }
+}
