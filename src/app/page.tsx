@@ -152,6 +152,16 @@ export default function HomePage() {
               </h3>
               <p className="mt-2 max-w-3xl">{project.description}</p>
               <p className="mt-1 text-base text-muted">{project.stack.join(' · ')}</p>
+              {project.more && (
+                <p className="mt-2">
+                  <a
+                    href={project.more.href}
+                    className="text-base font-bold text-coral-strong hover:underline"
+                  >
+                    {project.more.label} →
+                  </a>
+                </p>
+              )}
               <ComicStrip strip={project.comic} />
             </article>
           ))}
