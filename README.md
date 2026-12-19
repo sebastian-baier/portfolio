@@ -116,21 +116,22 @@ The agent runs as the Claude Code CLI, not as `claude-code-action`. The action s
 - Approve, push or merge. The job has `contents: read` and `pull-requests: write`, its script only writes comments, and GitHub Actions may not approve pull requests in this repository.
 - Run longer or cost more than set: 30 turns and $1 per run, 10 minutes per job.
 
-**Text in a pull request is data.** Title and description reach the scripts as environment variables, never inside a shell command. The prompt tells the agent to report instructions aimed at it as a high risk. Before the answer is posted, each text is cut to one line and a fixed length, without HTML and without @mentions.
+**Text in a pull request is data.** Title and description reach the scripts as environment variables, never inside a shell command. The prompt tells the agent to report instructions aimed at it as a high risk. Before the answer is posted, each text is cut to one line and a fixed length, without HTML and without @mentions, and anything that looks like an API key or a GitHub token is blacked out.
 
 **A person decides** on every merge. What the agent finds never changes a check result: the review job is red only when it could not post evidence. A person also looks at every changed fact (R10), every change to the legal pages (R11) and every change to CI, deploy or agent files (R14, R15). For the last group, the script adds that note itself, from the list of changed files.
 
 **Pull requests from forks** never reach the agent. The workflow uses `pull_request`, not `pull_request_target`, so GitHub runs pull requests from forks without secrets and with a read-only token. The review job is skipped for them. The checks still run.
 
-**Limits.** The review job runs the workflow, prompt, rules and scripts of the branch it reviews. Anyone who can push a branch here can change them. So the agent protects against mistakes and against text in a pull request, not against people with write access: review and branch protection on `main` cover those. The agent named this limit itself in its first review. The API key is a stored secret. Workload identity federation (OIDC) would replace it with a short-lived token per run, at the price of `id-token: write`.
+**Limits.** The review job runs the workflow, prompt, rules and scripts of the branch it reviews. Anyone who can push a branch here can change them. So the agent protects against mistakes and against text in a pull request, not against people with write access. This is a personal repository: only its owner can push, there is no branch rule on `main`, and the owner merges by hand. The agent named this limit itself in its first review. That `--restricted` keeps the file tools away from the process environment, where the API key lives, comes from the Claude Code documentation and is not tested here. Blacking out key-like text in the comment is the second line. The API key is a stored secret. Workload identity federation (OIDC) would replace it with a short-lived token per run, at the price of `id-token: write`.
 
 ### Cost per run
 
-Measured on 19 December 2026, on the pull request that added the agent (10 files, 36,000 characters of diff):
+Measured on 19 December 2026 with `claude-sonnet-5-5` at effort medium, on two commits of the pull request that added the agent:
 
-| Model                              | Turns | Input tokens | Output tokens | Cost        | Agent | Review job |
-| ---------------------------------- | ----- | ------------ | ------------- | ----------- | ----- | ---------- |
-| `claude-sonnet-5-5`, effort medium | 6     | 25,591       | 2,221         | about $0.08 | 17 s  | 29 s       |
+| Commit    | Files | Diff              | Turns | Input tokens | Output tokens | Cost        | Agent | Review job |
+| --------- | ----- | ----------------- | ----- | ------------ | ------------- | ----------- | ----- | ---------- |
+| `69d9c13` | 10    | 36,000 characters | 6     | 25,591       | 2,221         | about $0.08 | 17 s  | 29 s       |
+| `6103b48` | 12    | 44,000 characters | 6     | 28,804       | 2,712         | about $0.09 | 21 s  | 34 s       |
 
 The cost is Claude Code's own estimate at list prices. The job summary of every run shows the same figures.
 
