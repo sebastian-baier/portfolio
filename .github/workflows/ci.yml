@@ -139,7 +139,7 @@ jobs:
           --append-system-prompt-file .github/review-agent/prompt.md
           --json-schema "$(cat .github/review-agent/evidence.schema.json)"
           --output-format json --no-session-persistence
-          > ci-results/agent.json
+          > ci-results/agent.json 2> >(tee ci-results/agent.err >&2)
 
       # A fixed script, not the agent, writes the comment with the job's own token.
       - name: Post the evidence

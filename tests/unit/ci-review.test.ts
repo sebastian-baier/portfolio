@@ -63,6 +63,14 @@ describe('renderComment', () => {
     expect(body).not.toContain('### Remaining risks');
   });
 
+  it('quotes the first error line when Claude Code returned nothing', () => {
+    const stderr = '\nError: --json-schema is not a valid JSON Schema\nmore detail\n';
+    const body = renderComment({ agent: undefined, stderr, checks, pr: undefined, runUrl: '' });
+    expect(body).toContain(
+      'it returned no answer (`Error: --json-schema is not a valid JSON Schema`)',
+    );
+  });
+
   it('asks for a person when CI, deploy or agent files change, whatever the agent says', () => {
     const pr = { files: [{ path: '.github/review-agent/rules.md' }, { path: 'src/app/page.tsx' }] };
     const body = renderComment({ agent, checks, pr, runUrl: undefined });

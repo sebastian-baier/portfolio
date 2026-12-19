@@ -36,8 +36,10 @@ export function evidenceOf(agent) {
   return ok && evidence && typeof evidence === 'object' ? evidence : undefined;
 }
 
-export function failureReason(agent) {
-  if (!agent) return 'it returned no answer';
+/** @param {string} [stderr] what Claude Code printed to stderr, used when it returned nothing */
+export function failureReason(agent, stderr) {
+  const error = stderr?.split('\n').find((line) => line.trim());
+  if (!agent) return error ? `it returned no answer (${code(error)})` : 'it returned no answer';
   if (agent.subtype && agent.subtype !== 'success') return `it stopped with ${agent.subtype}`;
   if (agent.is_error)
     return `the API call failed${agent.api_error_status ? ` (${agent.api_error_status})` : ''}`;
@@ -66,14 +68,15 @@ export function usageOf(agent) {
 const number = (value) => value.toLocaleString('en-US');
 const list = (items, key) => (Array.isArray(items) ? items.slice(0, LIMITS[key]) : []);
 
-export function renderComment({ agent, checks, pr, runUrl }) {
+/** @param {{ agent?: any, stderr?: string, checks?: any, pr?: any, runUrl?: string }} input */
+export function renderComment({ agent, stderr, checks, pr, runUrl }) {
   const evidence = evidenceOf(agent);
   const out = [MARKER, '## PR evidence', ''];
 
   out.push(
     evidence
       ? clean(evidence.summary)
-      : `**The review agent did not finish:** ${failureReason(agent)}. The check results below come from CI.`,
+      : `**The review agent did not finish:** ${failureReason(agent, stderr)}. The check results below come from CI.`,
   );
 
   const commit = checks?.commit ? ` for ${code(checks.commit.slice(0, 7))}` : '';
@@ -143,12 +146,12 @@ export function renderComment({ agent, checks, pr, runUrl }) {
   return `${out.join('\n')}\n`;
 }
 
-export function renderSummary(agent) {
+export function renderSummary(agent, stderr) {
   const usage = usageOf(agent);
   return [
     '## Review agent',
     '',
-    `Result: ${evidenceOf(agent) ? 'evidence posted' : `no evidence, ${failureReason(agent)}`}`,
+    `Result: ${evidenceOf(agent) ? 'evidence posted' : `no evidence, ${failureReason(agent, stderr)}`}`,
     '',
     '| Model | Turns | Duration | Input | Cache write | Cache read | Output | Cost (estimate) |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -202,16 +205,20 @@ async function main() {
   const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_TOKEN, PR_NUMBER } =
     process.env;
   const agent = readJson('ci-results/agent.json');
+  const stderr = existsSync('ci-results/agent.err')
+    ? readFileSync('ci-results/agent.err', 'utf8')
+    : undefined;
   const runUrl =
     GITHUB_RUN_ID && `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`;
   const body = renderComment({
     agent,
+    stderr,
     checks: readJson('ci-results/checks.json'),
     pr: readJson('ci-results/pr.json'),
     runUrl,
   });
 
-  const summary = renderSummary(agent);
+  const summary = renderSummary(agent, stderr);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   console.log(summary);
 
