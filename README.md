@@ -30,7 +30,7 @@ On the home page, each story plays once in small when its card comes into view. 
 
 ## Stack
 
-Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, MDX, Biome, Vitest, Playwright, pnpm, Vercel, GitLab CI.
+Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, MDX, Biome, Vitest, Playwright, pnpm, Vercel, GitHub Actions, GitLab CI, Claude Code.
 
 ## Run it
 
@@ -49,7 +49,7 @@ pnpm preview   # serves out/ on http://localhost:4173
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e
 ```
 
-The browser tests run against `out/`, so build first. They run in a desktop and a phone viewport and cover every page, every story step, the fallbacks without JavaScript and with reduced motion, and the 404 page. CI runs the same checks on every push.
+The browser tests run against `out/`, so build first. They run in a desktop and a phone viewport and cover every page, every story step, the fallbacks without JavaScript and with reduced motion, and the 404 page. CI runs the same checks on every push. On pull requests, the [AI review agent](#ai-review-agent) comments after them.
 
 ## Deploy
 
@@ -85,16 +85,67 @@ Measured on 17 December 2026: a merge request pipeline runs 7 jobs in about 7 mi
 
 ![The environments page with a review environment and GitLab Pages](.gitlab/readme/environments.png)
 
+## AI review agent
+
+Every pull request from a branch of this repository gets one comment, "PR evidence", from an AI review agent. It says what changed, shows the result of every check, and lists the risks that remain and where a person should look. It runs after the checks and never approves, pushes or merges.
+
+![The PR evidence comment on a pull request](.github/readme/pr-evidence.png)
+
+### How it works
+
+| Step    | Where                           | What it does                                                                                                                                       |
+| ------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checks  | `checks` job                    | Runs every check, even after one failed, and writes the results to `ci-results/checks.json`                                                        |
+| Input   | `scripts/ci/review-prepare.mjs` | Writes the diff and the pull request data for the agent                                                                                            |
+| Review  | `claude -p` in the `review` job | Claude Code, headless, with `claude-sonnet-5-5`, reads the input and [the rules](.github/review-agent/rules.md) and answers in a fixed JSON format |
+| Comment | `scripts/ci/review-comment.mjs` | Turns the answer into the comment, posts it or updates the earlier one, and writes tokens and cost to the job summary                              |
+
+The checks table and the note about CI and agent files come from CI data, not from the model. The agent adds what a check cannot: what the change does, what it risks and what nobody checked.
+
+The agent runs as the Claude Code CLI, not as `claude-code-action`. The action signs in through the Claude GitHub App by default, which holds write rights to code and workflows and needs `id-token: write`. With the CLI, the agent holds no GitHub token, and a fixed script posts its answer.
+
+### Safety model
+
+**The agent may** read files in the checkout (Read, Grep, Glob) and return one answer in a fixed JSON format.
+
+**The agent can never** do the following. The job enforces it, not the prompt.
+
+- Run commands, reach the network or use MCP servers: `--tools 'Read,Grep,Glob'`, `--disallowedTools 'mcp__*'`, `--restricted`.
+- Load settings, hooks or a `CLAUDE.md` that a pull request brings along: `--bare`, `--restricted`.
+- Use a GitHub token. The checkout keeps no credentials, and only the posting step gets the job token.
+- Approve, push or merge. The job has `contents: read` and `pull-requests: write`, its script only writes comments, and GitHub Actions may not approve pull requests in this repository.
+- Run longer or cost more than set: 30 turns and $1 per run, 10 minutes per job.
+
+**Text in a pull request is data.** Title and description reach the scripts as environment variables, never inside a shell command. The prompt tells the agent to report instructions aimed at it as a high risk. Before the answer is posted, each text is cut to one line and a fixed length, without HTML and without @mentions.
+
+**A person decides** on every merge. What the agent finds never changes a check result: the review job is red only when it could not post evidence. A person also looks at every changed fact (R10), every change to the legal pages (R11) and every change to CI, deploy or agent files (R14, R15). For the last group, the script adds that note itself, from the list of changed files.
+
+**Pull requests from forks** never reach the agent. The workflow uses `pull_request`, not `pull_request_target`, so GitHub runs pull requests from forks without secrets and with a read-only token. The review job is skipped for them. The checks still run.
+
+**Limits.** The review job runs the workflow, prompt, rules and scripts of the branch it reviews. Anyone who can push a branch here can change them. So the agent protects against mistakes and against text in a pull request, not against people with write access: review and branch protection on `main` cover those. The agent named this limit itself in its first review. The API key is a stored secret. Workload identity federation (OIDC) would replace it with a short-lived token per run, at the price of `id-token: write`.
+
+### Cost per run
+
+Measured on 19 December 2026, on the pull request that added the agent (10 files, 36,000 characters of diff):
+
+| Model                              | Turns | Input tokens | Output tokens | Cost        | Agent | Review job |
+| ---------------------------------- | ----- | ------------ | ------------- | ----------- | ----- | ---------- |
+| `claude-sonnet-5-5`, effort medium | 6     | 25,591       | 2,221         | about $0.08 | 17 s  | 29 s       |
+
+The cost is Claude Code's own estimate at list prices. The job summary of every run shows the same figures.
+
 ## Layout
 
 ```text
-src/app/         routes: home, case studies, legal pages, 404, sitemap, robots
-src/content/     texts: case studies (work/*.mdx), skills, projects, contact data
-src/stories/     one drawing per scroll story, the comic strips, shared cartoon figures
-src/components/  shared components, including the scroll story engine
-src/styles/      colour tokens and the step logic for the stories
-tests/unit/      Vitest
-tests/e2e/       Playwright, desktop and phone
+src/app/               routes: home, case studies, legal pages, 404, sitemap, robots
+src/content/           texts: case studies (work/*.mdx), skills, projects, contact data
+src/stories/           one drawing per scroll story, the comic strips, shared cartoon figures
+src/components/        shared components, including the scroll story engine
+src/styles/            colour tokens and the step logic for the stories
+tests/unit/            Vitest
+tests/e2e/             Playwright, desktop and phone
+scripts/ci/            check results, input and comment of the review agent
+.github/review-agent/  rules, prompt and answer format of the review agent
 ```
 
 ## License
