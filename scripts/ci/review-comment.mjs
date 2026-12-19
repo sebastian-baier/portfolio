@@ -41,8 +41,10 @@ export function failureReason(agent, stderr) {
   const error = stderr?.split('\n').find((line) => line.trim());
   if (!agent) return error ? `it returned no answer (${code(error)})` : 'it returned no answer';
   if (agent.subtype && agent.subtype !== 'success') return `it stopped with ${agent.subtype}`;
-  if (agent.is_error)
-    return `the API call failed${agent.api_error_status ? ` (${agent.api_error_status})` : ''}`;
+  if (agent.is_error) {
+    const detail = [agent.api_error_status, agent.result].filter(Boolean).join(': ');
+    return `the API call failed${detail ? ` (${code(detail)})` : ''}`;
+  }
   return 'its answer did not match the evidence format';
 }
 

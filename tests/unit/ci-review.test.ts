@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clean,
   evidenceOf,
+  failureReason,
   MARKER,
   renderComment,
   renderSummary,
@@ -90,6 +91,13 @@ describe('renderComment', () => {
 describe('clean', () => {
   it('keeps model text from adding HTML or mentioning people', () => {
     expect(clean('<img src=x> ping @someone\nnow')).toBe('&lt;img src=x> ping @\u200bsomeone now');
+  });
+});
+
+describe('failureReason', () => {
+  it('shows the status and the error text of a failed API call', () => {
+    const failed = { ...agent, is_error: true, api_error_status: 401, result: 'Invalid API key' };
+    expect(failureReason(failed)).toBe('the API call failed (`401: Invalid API key`)');
   });
 });
 
