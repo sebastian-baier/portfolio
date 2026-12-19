@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const studies = [
   { path: '/work/hr-platform/', steps: 5 },
+  { path: '/work/coding-agents/', steps: 6 },
   { path: '/work/ai-enablement/', steps: 6 },
   { path: '/work/web-development-unit/', steps: 8 },
   { path: '/work/learning-platform/', steps: 5 },
