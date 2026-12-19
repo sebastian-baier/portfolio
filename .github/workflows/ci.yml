@@ -12,17 +12,147 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        # bash with pipefail, so `| tee` keeps the exit code of the check
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
       - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+
+      # Every check runs, even after another one failed, and keeps its log.
+      # The last step turns the job red if one of them failed.
+      - name: Install
+        id: install
+        run: mkdir -p ci-results/logs && pnpm install --frozen-lockfile 2>&1 | tee ci-results/logs/install.log
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: pnpm lint 2>&1 | tee ci-results/logs/lint.log
+      - name: Format
+        id: format
+        continue-on-error: true
+        run: pnpm format:check 2>&1 | tee ci-results/logs/format.log
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: pnpm typecheck 2>&1 | tee ci-results/logs/typecheck.log
+      - name: Unit tests
+        id: test
+        continue-on-error: true
+        run: pnpm test 2>&1 | tee ci-results/logs/test.log
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: pnpm build 2>&1 | tee ci-results/logs/build.log
+      - name: Browser install
+        id: browsers
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: pnpm exec playwright install --with-deps chromium 2>&1 | tee ci-results/logs/browsers.log
+      - name: End-to-end tests
+        id: e2e
+        if: steps.browsers.outcome == 'success'
+        continue-on-error: true
+        run: pnpm test:e2e 2>&1 | tee ci-results/logs/e2e.log
+
+      - name: Check results
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/ci/collect-checks.mjs
+      - name: Keep check results for the review
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks
+          path: ci-results/checks.json
+          retention-days: 7
+
+  # The AI review agent. Safety model: README, section "AI review agent".
+  review:
+    needs: checks
+    # After the checks, green or red. Only for pull requests from branches of this repository:
+    # GitHub gives no secrets to pull requests from forks, and the agent never runs for them.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: review-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: checks
+          path: ci-results
+
+      - name: Collect the pull request
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/review-prepare.mjs
+
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.352
+
+      # The agent can only read files in this checkout: no shell, no network tools, no MCP
+      # servers, no GitHub token. --bare and --restricted ignore any .claude/ settings, hooks
+      # and CLAUDE.md that the pull request brings along.
+      - name: Review
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: >-
+          claude -p 'Review this pull request. Start with ci-results/pr.json.'
+          --bare --restricted
+          --tools 'Read,Grep,Glob' --disallowedTools 'mcp__*'
+          --permission-mode dontAsk
+          --model claude-sonnet-5-5 --effort medium
+          --max-turns 30 --max-budget-usd 1
+          --append-system-prompt-file .github/review-agent/prompt.md
+          --json-schema "$(cat .github/review-agent/evidence.schema.json)"
+          --output-format json --no-session-persistence
+          > ci-results/agent.json
+
+      # A fixed script, not the agent, writes the comment with the job's own token.
+      - name: Post the evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/ci/review-comment.mjs
+      - name: Keep the agent's answer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: ci-results/agent.json
+          retention-days: 30
+          if-no-files-found: ignore
