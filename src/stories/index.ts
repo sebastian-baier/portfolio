@@ -1,3 +1,4 @@
+import { AgentsVisual } from './agents/visual';
 import { EnablementVisual } from './enablement/visual';
 import { GrowthVisual } from './growth/visual';
 import { JourneyVisual } from './journey/visual';
@@ -25,6 +26,10 @@ export const stories = {
   enablement: {
     Visual: EnablementVisual,
     steps: ['context', 'formats', 'japan', 'participants', 'system', 'result'],
+  },
+  agents: {
+    Visual: AgentsVisual,
+    steps: ['context', 'grounding', 'icons', 'judges', 'references', 'stories'],
   },
 };
 

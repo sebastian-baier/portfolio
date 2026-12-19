@@ -1,0 +1,145 @@
+export const meta = {
+  title: 'How I run coding agents',
+  outcome:
+    'Several coding agents build my Japanese learning app in parallel. I approve every change, a guard checks every action, and review loops check the results against real data.',
+  hook: 'Agent → checked commit',
+  card: 'My part: the whole setup. Approval points, a guard on every tool call, review loops and measured context. Built alone with Claude Code.',
+  story: 'agents',
+  facts: [
+    { label: 'Project', value: 'Japanji, my Japanese learning app' },
+    { label: 'My part', value: 'Built alone with Claude Code' },
+    { label: 'Period', value: 'since April 2026' },
+    { label: 'Size', value: 'about 1,450 commits' },
+  ],
+};
+
+## The setup
+
+Several agent sessions work at the same time, each in its own git worktree. They share databases under locks and leave each other notes in a small mailbox. A message from another session never counts as an approval.
+
+### From task to commit
+
+<ApprovalFlow />
+
+### The guard
+
+A guard hook checks every tool call before it runs. There are three outcomes.
+
+<GuardOutcomes />
+
+<ScrollStory story="agents">
+
+<Step id="context">
+
+## What every session loads
+
+One instructions file is the index. Topic rules load only when the agent touches a matching file.
+
+I measured what every session loads at the start. The always-loaded rules went from 216 KB to 27 KB. The main instructions file went from 34 KB to 14.6 KB.
+
+</Step>
+
+<Step id="grounding">
+
+## Checked against the dictionary
+
+Common words had the wrong dictionary entry. バス came out as bass, the fish, instead of bus. 54 of 79 curated word packs pointed at the wrong word.
+
+Now review agents check words and texts against a dump of the dictionary database. Never against their memory, and never in the session that wrote the content. Lint and scripts run first. An empty result is allowed. A check that could not run is marked as skipped, never silently passed.
+
+After that, this kind of error did not come back. Later the reviewers even found 10 words where the database was wrong and the curated text was right.
+
+</Step>
+
+<Step id="icons">
+
+## Icons: render, look, fix
+
+For SVG icons, six rounds went straight from path coordinates to me, with no feedback. All of them failed.
+
+What worked: render in Chromium, look at the PNG, fix, repeat. And show twenty variants of one symbol at once, instead of tweaking four symbols at the same time.
+
+</Step>
+
+<Step id="judges">
+
+## Two judges, two scores
+
+Judge agents score the pixel art. Two of them gave the very same image 7.8 and 5.5.
+
+</Step>
+
+<Step id="references">
+
+## Three judges and known scores
+
+Now three judges score each image, each in a different order. Five reference images with known scores go into every round.
+
+If a reference lands more than a point off, the round does not count. A new set of judges scores it again.
+
+</Step>
+
+<Step id="stories">
+
+## Four reviewers for kanji stories
+
+One writer agent and four reviewer personas replaced my evening reviews: a rule keeper, a picture director, a 12-year-old learner and a German editor. 2,312 stories were redone in 30 batches.
+
+When four reviewers running in parallel hit the usage limit, the second round switched to one agent playing all four. It costs about a quarter. The first round keeps one agent per persona, because independence matters there.
+
+</Step>
+
+</ScrollStory>
+
+<Decisions
+  items={[
+    {
+      choice: 'My approval before every change and every commit',
+      insteadOf: 'agents that commit on their own',
+      why: 'I keep control and I keep thinking along. Done right, the quality goes up. For some work you can decide against it, but you have to know when.',
+      price: 'Agents wait for me, so I am the slowest part of the loop.',
+    },
+    {
+      choice: 'Three judges and five known images',
+      insteadOf: 'one judge per image',
+      why: 'One judge gave 7.8 and another 5.5 for the same image. With known images in every round, I can tell when the judges are off.',
+      price: 'Every image is scored three times, and some rounds run again.',
+    },
+    {
+      choice: 'One agent playing all four reviewers in round two',
+      insteadOf: 'four reviewer agents in parallel',
+      why: 'Four agents in parallel hit the usage limit. One agent playing all four costs about a quarter.',
+      price: 'The four views are less independent. So round one keeps one agent per persona.',
+    },
+  ]}
+/>
+
+## What I believe
+
+<Beliefs
+  items={[
+    'Without feedback, an agent only gets one shot. It gives you a likely answer, not the one you want. Good examples, clear rules and a loop that checks the result get it there.',
+    'A judge that says one thing today and another tomorrow is worse than none. It only burns tokens.',
+    'If a script can check it reliably, don’t pay an agent for it.',
+    'If you delegate everything, you lose control and your own skills. People should keep thinking along.',
+  ]}
+/>
+
+### From my research notes
+
+I follow current AI topics and write down my own view on each.
+
+<ResearchNotes
+  notes={[
+    {
+      topic: 'PLACEHOLDER topic',
+      research: 'PLACEHOLDER what the research says',
+      view: 'PLACEHOLDER my view',
+      change: 'PLACEHOLDER what I changed',
+    },
+  ]}
+/>
+
+## Where it comes from
+
+I started this at work as a shared template for developers and agents, and brought it in step by step within strict company AI guidelines. I use the same setup in my own projects.
