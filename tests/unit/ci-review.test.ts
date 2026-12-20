@@ -93,6 +93,22 @@ describe('clean', () => {
     expect(clean('<img src=x> ping @someone\nnow')).toBe('&lt;img src=x> ping @\u200bsomeone now');
   });
 
+  it('turns links and images into plain text', () => {
+    const z = '\u200b';
+    expect(
+      clean('see [docs](https://evil.example/a) and ![pixel](http://evil.example/p.png)'),
+    ).toBe(
+      `see [docs]${z}(https:${z}//evil.example/a) and ![pixel]${z}(http:${z}//evil.example/p.png)`,
+    );
+    expect(clean('[x][ref] [ref]: www.evil.example')).toBe(
+      `[x]${z}[ref] [ref]${z}: www${z}.evil.example`,
+    );
+  });
+
+  it('leaves paths with brackets as they are', () => {
+    expect(clean('`src/app/work/[slug]/page.tsx`')).toBe('`src/app/work/[slug]/page.tsx`');
+  });
+
   it('blacks out anything that looks like an API key or a GitHub token', () => {
     const key = `sk-ant-api03-${'x'.repeat(40)}`;
     const token = `ghs_${'a1'.repeat(18)}`;

@@ -116,7 +116,7 @@ The agent runs as the Claude Code CLI, not as `claude-code-action`. The action s
 - Approve, push or merge. The job has `contents: read` and `pull-requests: write`, its script only writes comments, and GitHub Actions may not approve pull requests in this repository.
 - Run longer or cost more than set: 30 turns and $1 per run, 10 minutes per job.
 
-**Text in a pull request is data.** Title and description reach the scripts as environment variables, never inside a shell command. The prompt tells the agent to report instructions aimed at it as a high risk. Before the answer is posted, each text is cut to one line and a fixed length, without HTML and without @mentions, and anything that looks like an API key or a GitHub token is blacked out.
+**Text in a pull request is data.** Title and description reach the scripts as environment variables, never inside a shell command. The prompt tells the agent to report instructions aimed at it as a high risk. Before the answer is posted, each text is cut to one line and a fixed length, without HTML, links, images or @mentions, and anything that looks like an API key or a GitHub token is blacked out.
 
 **A person decides** on every merge. What the agent finds never changes a check result: the review job is red only when it could not post evidence. A person also looks at every changed fact (R10), every change to the legal pages (R11) and every change to CI, deploy or agent files (R14, R15). For the last group, the script adds that note itself, from the list of changed files.
 
