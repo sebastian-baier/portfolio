@@ -82,7 +82,10 @@ const flow: FlowStep[] = [
     title: 'The agent makes the change in its own worktree',
     note: 'The guard checks every tool call. Deleting a test, weakening an assertion or skipping a failing test needs my OK.',
   },
-  { who: 'agent', title: 'The agent posts a review in chat' },
+  {
+    who: 'agent',
+    title: 'A reviewer agent with fresh context checks the change and posts a review in chat',
+  },
   { who: 'me', title: 'I approve again', note: 'Nothing is committed before this.' },
   {
     who: 'script',
