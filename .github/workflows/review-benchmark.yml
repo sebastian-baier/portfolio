@@ -1,0 +1,226 @@
+name: review-benchmark
+
+# Replays the AI review agent on earlier commits with known problems, as if each commit were a
+# pull request. Started by hand only. Cases: .github/review-agent/benchmark/cases.json.
+# Method and results: README, section "AI review agent".
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per commit (1 to 5)
+        default: "3"
+      cases:
+        description: Case ids, comma-separated. Empty for all cases.
+        default: ""
+
+permissions:
+  contents: read
+
+# One benchmark at a time: a second start waits instead of paying twice in parallel.
+concurrency:
+  group: review-benchmark
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cases: ${{ steps.plan.outputs.cases }}
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - id: plan
+        env:
+          RUNS: ${{ inputs.runs }}
+          CASES: ${{ inputs.cases }}
+        run: node scripts/ci/benchmark-plan.mjs >> "$GITHUB_OUTPUT"
+
+  # The same checks as the checks job in ci.yml, at the replayed commit, once per commit.
+  # The agent reads their results, as it does on a pull request.
+  checks:
+    name: checks (${{ matrix.case.id }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.cases) }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: replay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bench
+          persist-credentials: false
+          sparse-checkout: /scripts/ci/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.case.commit }}
+          path: replay
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: replay/.nvmrc
+      - run: corepack enable
+
+      - name: Install
+        id: install
+        run: mkdir -p ci-results/logs && pnpm install --frozen-lockfile 2>&1 | tee ci-results/logs/install.log
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: pnpm lint 2>&1 | tee ci-results/logs/lint.log
+      - name: Format
+        id: format
+        continue-on-error: true
+        run: pnpm format:check 2>&1 | tee ci-results/logs/format.log
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: pnpm typecheck 2>&1 | tee ci-results/logs/typecheck.log
+      - name: Unit tests
+        id: test
+        continue-on-error: true
+        run: pnpm test 2>&1 | tee ci-results/logs/test.log
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: pnpm build 2>&1 | tee ci-results/logs/build.log
+      - name: Browser install
+        id: browsers
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: pnpm exec playwright install --with-deps chromium 2>&1 | tee ci-results/logs/browsers.log
+      - name: End-to-end tests
+        id: e2e
+        if: steps.browsers.outcome == 'success'
+        continue-on-error: true
+        run: pnpm test:e2e 2>&1 | tee ci-results/logs/e2e.log
+
+      # A red check is part of the input, not a failure of the benchmark.
+      - name: Check results
+        if: always()
+        continue-on-error: true
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          HEAD_SHA: ${{ matrix.case.commit }}
+        run: node ../bench/scripts/ci/collect-checks.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-${{ matrix.case.id }}
+          path: replay/ci-results/checks.json
+          retention-days: 7
+
+  review:
+    name: review (${{ matrix.case.id }}, run ${{ matrix.run }})
+    needs: [plan, checks]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.cases) }}
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: replay
+    steps:
+      # The agent's files from this branch. The expected findings stay off this runner.
+      - uses: actions/checkout@v4
+        with:
+          path: bench
+          persist-credentials: false
+          sparse-checkout: |
+            /.nvmrc
+            /.github/review-agent/prompt.md
+            /.github/review-agent/rules.md
+            /.github/review-agent/evidence.schema.json
+            /scripts/ci/
+          sparse-checkout-cone-mode: false
+      # The commit under review and its parent, which plays the base branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.case.commit }}
+          path: replay
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: bench/.nvmrc
+      # Without check results the agent still reviews, as in ci.yml.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: checks-${{ matrix.case.id }}
+          path: replay/ci-results
+
+      # The commit message plays the title and description of the pull request.
+      - name: Collect the commit as a pull request
+        run: |
+          export BASE_REF=main BASE_SHA="$(git rev-parse HEAD^)" HEAD_SHA="$(git rev-parse HEAD)"
+          export PR_TITLE="$(git log -1 --format=%s)" PR_BODY="$(git log -1 --format=%b)"
+          export PR_AUTHOR="$(git log -1 --format=%an)"
+          node ../bench/scripts/ci/review-prepare.mjs
+      # Older commits have no rules file, or an older one. Every run reads the rules of this branch.
+      - name: Use the rules of this branch
+        run: |
+          mkdir -p .github/review-agent
+          cp ../bench/.github/review-agent/rules.md .github/review-agent/rules.md
+
+      - name: Install Claude Code
+        run: bash ../bench/scripts/ci/review-agent.sh install
+      - name: Review
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REVIEW_AGENT_DIR: ${{ github.workspace }}/bench/.github/review-agent
+        run: bash ../bench/scripts/ci/review-agent.sh run
+      - name: Keep the answer and its input
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replay-${{ matrix.case.id }}-${{ matrix.run }}
+          path: replay/ci-results/
+          retention-days: 7
+
+  collect:
+    needs: [plan, review]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        # bash with pipefail, so `| tee` keeps the exit code of the script
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: replay-*
+          path: benchmark
+      - name: Sum up
+        run: node scripts/ci/benchmark-report.mjs benchmark | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-benchmark-${{ github.run_id }}
+          path: benchmark/
+          retention-days: 30
