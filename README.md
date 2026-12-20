@@ -139,7 +139,7 @@ The cost is Claude Code's own estimate at list prices. The job summary of every 
 
 A manual workflow, `review-benchmark`, replays the agent on earlier commits of this repository with known problems, as if each commit were a pull request. [The cases](.github/review-agent/benchmark/cases.json) name each commit, the problem a review should find in it and the commit that fixed it. Two commits without a known problem show how much the agent reports that is not a real problem.
 
-Each replay runs the checks at that commit and builds the same input as a pull request, with the commit message as title and description. It runs the agent through `scripts/ci/review-agent.sh`, like the review job, with the prompt and rules of the branch that starts the workflow. So two benchmark runs differ only in what changed between their branches. The agent never sees the expected findings: they are not on the runner that reviews. A person then labels every risk the agent reports as an expected finding, another real problem, or noise.
+Each replay runs the checks at that commit and builds the same input as a pull request, with the commit message as title and description. It runs the agent through `scripts/ci/review-agent.sh`, like the review job, with the prompt and rules of the branch that starts the workflow. So two benchmark runs differ only in what changed between their branches. A replay never shows the agent the expected findings: they are not on the runner that reviews. A person then labels every risk the agent reports as an expected finding, another real problem, or noise.
 
 ## Layout
 

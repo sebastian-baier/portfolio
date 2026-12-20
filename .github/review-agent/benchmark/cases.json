@@ -1,5 +1,5 @@
 {
-  "description": "Earlier commits of this repository with problems that were fixed later, and two commits without a known problem. The benchmark replays the review agent on each commit as if it were a pull request. The agent never sees this file.",
+  "description": "Earlier commits of this repository with problems that were fixed later, and two commits without a known problem. The benchmark replays the review agent on each commit as if it were a pull request. A replay never shows this file to the agent.",
   "cases": [
     {
       "id": "review-agent",
