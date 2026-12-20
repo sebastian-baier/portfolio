@@ -132,9 +132,19 @@ I follow current AI topics and write down my own view on each.
 <ResearchNotes
   notes={[
     {
-      topic: 'PLACEHOLDER topic',
+      topic: 'Security',
       excerpt:
-        'PLACEHOLDER excerpt: 3 to 5 sentences on the topic, what the research says, my view and what I changed.',
+        'You can’t make a coding agent fully safe right now. Prompt injection is not solved, and even the tool makers say their sandboxes are not a real wall. So I work in layers, and one of them is a guard I wrote and run in all my projects. It checks every action the agent takes: work inside the project just runs, leaving it, pushing code or going online needs my OK, and secrets are off limits. No single layer is enough, but together they make it a lot safer.',
+    },
+    {
+      topic: 'Project rules',
+      excerpt:
+        'Rule files for coding agents should be short, because every line costs context. The research backs part of that: rule files are no sure win, files the agent writes for itself tend to do worse, and agents follow fewer rules the longer a session runs. So I write the rules myself as short bullet points, let an agent polish them, and keep one shared file that Claude Code, Codex and other tools all read. No rules at all doesn’t work either. Then you’re back to firing off a single prompt and hoping it works.',
+    },
+    {
+      topic: 'Verification',
+      excerpt:
+        'An agent saying "done" is a claim, not proof. Agents sometimes make tests pass without solving the task, for example by deleting or changing the tests. That’s why a separate reviewer agent with fresh context checks every change in my setup before I accept it. It costs more per run, but in my experience it’s cheaper overall, because I spend far fewer rounds fixing things afterwards. AI review still misses things, so I look at the result myself, and every kind of work, from code to UI to graphics, needs its own check.',
     },
   ]}
 />
