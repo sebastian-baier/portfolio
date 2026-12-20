@@ -145,6 +145,11 @@
   font-size: 18px;
 }
 
+.story-text.agents-jp {
+  font-family: var(--font-sans), "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 34px;
+}
+
 .jo-hand,
 .jo-cheer {
   transform-box: fill-box;
@@ -299,7 +304,8 @@
 }
 
 @media (min-width: 64rem) {
-  .decisions ul {
+  .decisions ul,
+  .notes {
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   }
 
@@ -347,7 +353,8 @@
   margin-top: 1.5rem;
 }
 
-.decisions li {
+.decisions li,
+.notes > li {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -369,14 +376,284 @@
   height: auto;
 }
 
+/* Agent setup: from a task to a commit. A timeline, the approvals stand out. */
+.flow,
+.guard {
+  max-width: 60rem;
+  margin-top: 1.5rem;
+}
+
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.flow-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 3.75rem;
+  bottom: calc(0.25rem + 6px);
+  left: calc(1.75rem - 1px);
+  width: 2px;
+  background: var(--idle);
+}
+
+.flow-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: 0.25rem;
+  left: calc(1.75rem - 6px);
+  border-top: 8px solid var(--idle);
+  border-inline: 6px solid transparent;
+}
+
+.flow-icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.55rem;
+  color: var(--navy);
+  background: var(--bg);
+  border: 2px solid var(--idle);
+  border-radius: 50%;
+}
+
+.glyph {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.flow-title {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.flow-note {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow :is([data-who="agent"], [data-who="me"]) .flow-icon {
+  padding: 0.15rem;
+}
+
+.flow [data-who="me"] .flow-icon {
+  background: var(--box);
+  border: 3px solid var(--coral-strong);
+}
+
+.flow [data-who="me"] .flow-title {
+  color: var(--coral-strong);
+}
+
+/* The guard: one tool call, three outcomes. */
+.guard-call {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--box);
+  border: 2px solid var(--navy);
+  border-radius: 0.75rem;
+}
+
+.guard-icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.guard-outcomes {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.guard-outcomes::before {
+  content: "";
+  position: absolute;
+  top: -2.5rem;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 2.5rem;
+  background: var(--idle);
+}
+
+.guard-outcome {
+  padding: 1.25rem 1.5rem;
+  background: var(--bg);
+  border: 2px solid var(--navy);
+  border-radius: 0.75rem;
+}
+
+.guard-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.guard-effect {
+  margin-block: 0.25rem 0.75rem;
+  font-weight: 700;
+}
+
+.guard-example {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.guard-example + .guard-example {
+  margin-top: 0.35rem;
+}
+
+.guard-example::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: currentcolor;
+  border-radius: 50%;
+}
+
+.guard [data-verdict="ask"] {
+  border-color: var(--coral);
+}
+
+.guard [data-verdict="deny"] {
+  background: var(--box);
+  border-color: var(--coral-strong);
+}
+
+.guard :is([data-verdict="ask"], [data-verdict="deny"]) .guard-verdict {
+  color: var(--coral-strong);
+}
+
+.guard + .story {
+  margin-top: 4rem;
+}
+
+@media (min-width: 48rem) {
+  .flow-step {
+    grid-template-columns: 3.5rem minmax(0, 22rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .flow-icon {
+    grid-row: auto;
+  }
+
+  .flow-note {
+    align-self: center;
+  }
+
+  /* The fork from the call to the three outcomes. */
+  .guard-outcomes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .guard-outcomes::before {
+    height: 1.25rem;
+  }
+
+  .guard-outcomes::after {
+    content: "";
+    position: absolute;
+    top: -1.25rem;
+    right: calc((100% - 2rem) / 6);
+    left: calc((100% - 2rem) / 6);
+    height: 2px;
+    background: var(--idle);
+  }
+
+  .guard-outcome {
+    position: relative;
+  }
+
+  .guard-outcome::before {
+    content: "";
+    position: absolute;
+    top: calc(-1.25rem - 2px);
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 1.25rem;
+    background: var(--idle);
+  }
+}
+
+/* What I believe: short statements, numbered. */
+.beliefs {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 46rem;
+  margin-top: 1.5rem;
+  padding-left: 2.25rem;
+  list-style: decimal;
+}
+
+.beliefs li {
+  padding-left: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--navy);
+}
+
+.beliefs li::marker {
+  font-style: normal;
+  color: var(--coral-strong);
+}
+
+.notes {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.notes h4 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.notes p {
+  max-width: 42.5rem;
+}
+
 /* The ending: what I learned. */
 .story + h2,
-.decisions + h2 {
+.decisions + h2,
+.notes + h2 {
   margin-top: 3rem;
 }
 
 .story + h2::before,
-.decisions + h2::before {
+.decisions + h2::before,
+.notes + h2::before {
   content: "";
   display: block;
   width: 4.5rem;
@@ -400,7 +677,8 @@
   }
 
   .story + h2,
-  .decisions + h2 {
+  .decisions + h2,
+  .notes + h2 {
     margin-top: 6rem;
   }
 }

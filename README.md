@@ -1,11 +1,11 @@
 # baier.codes
 
-The source of [baier.codes](https://baier.codes), the personal site of Sebastian Baier. Five case studies, each told as a scroll story with stick-figure cartoons.
+The source of [baier.codes](https://baier.codes), the personal site of Sebastian Baier. Six case studies, each told as a scroll story with stick-figure cartoons.
 
 ## What is on the site
 
-- A home page with the claim, key figures, the five case studies, skills and side projects
-- Five case studies. While you read, the drawing next to the text changes step by step. Each one ends with the decisions behind the work and the price of each decision
+- A home page with the claim, key figures, the six case studies, skills and side projects
+- Six case studies. While you read, the drawing next to the text changes step by step. Each one ends with the decisions behind the work and the price of each decision
 - Comic strips for two side projects
 - Legal notice and privacy policy, in German
 

@@ -4,6 +4,7 @@ const pages = [
   '/',
   '/work/learning-platform/',
   '/work/hr-platform/',
+  '/work/coding-agents/',
   '/work/maintenance-dashboard/',
   '/work/ai-enablement/',
   '/work/web-development-unit/',

@@ -8,7 +8,7 @@ import { RolloutVisual } from '../../src/stories/rollout/visual';
 const caseStudies = readdirSync('src/content/work').filter((file) => file.endsWith('.mdx'));
 
 test('every case study is checked', () => {
-  expect(caseStudies).toHaveLength(5);
+  expect(caseStudies).toHaveLength(6);
 });
 
 test.each(caseStudies)('the card and the steps of %s match its story', (file) => {
