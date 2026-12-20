@@ -119,8 +119,10 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/ci/review-prepare.mjs
 
+      # The script pins the agent: Claude Code version, model, effort, tools and limits. The
+      # benchmark (review-benchmark.yml) runs the same script.
       - name: Install Claude Code
-        run: npm install --global @anthropic-ai/claude-code@2.1.352
+        run: bash scripts/ci/review-agent.sh install
 
       # The agent can only read files in this checkout: no shell, no network tools, no MCP
       # servers, no GitHub token. --bare and --restricted ignore any .claude/ settings, hooks
@@ -129,17 +131,7 @@ jobs:
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: >-
-          claude -p 'Review this pull request. Start with ci-results/pr.json.'
-          --bare --restricted
-          --tools 'Read,Grep,Glob' --disallowedTools 'mcp__*'
-          --permission-mode dontAsk
-          --model claude-sonnet-5-5 --effort medium
-          --max-turns 30 --max-budget-usd 1
-          --append-system-prompt-file .github/review-agent/prompt.md
-          --json-schema "$(cat .github/review-agent/evidence.schema.json)"
-          --output-format json --no-session-persistence
-          > ci-results/agent.json 2> >(tee ci-results/agent.err >&2)
+        run: bash scripts/ci/review-agent.sh run
 
       # A fixed script, not the agent, writes the comment with the job's own token.
       - name: Post the evidence

@@ -93,12 +93,12 @@ Every pull request from a branch of this repository gets one comment, "PR eviden
 
 ### How it works
 
-| Step    | Where                           | What it does                                                                                                                                       |
-| ------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Checks  | `checks` job                    | Runs every check, even after one failed, and writes the results to `ci-results/checks.json`                                                        |
-| Input   | `scripts/ci/review-prepare.mjs` | Writes the diff and the pull request data for the agent                                                                                            |
-| Review  | `claude -p` in the `review` job | Claude Code, headless, with `claude-sonnet-5-5`, reads the input and [the rules](.github/review-agent/rules.md) and answers in a fixed JSON format |
-| Comment | `scripts/ci/review-comment.mjs` | Turns the answer into the comment, posts it or updates the earlier one, and writes tokens and cost to the job summary                              |
+| Step    | Where                           | What it does                                                                                                                                                    |
+| ------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checks  | `checks` job                    | Runs every check, even after one failed, and writes the results to `ci-results/checks.json`                                                                     |
+| Input   | `scripts/ci/review-prepare.mjs` | Writes the diff and the pull request data for the agent                                                                                                         |
+| Review  | `scripts/ci/review-agent.sh`    | Runs Claude Code headless with `claude-sonnet-5-5`. The agent reads the input and [the rules](.github/review-agent/rules.md) and answers in a fixed JSON format |
+| Comment | `scripts/ci/review-comment.mjs` | Turns the answer into the comment, posts it or updates the earlier one, and writes tokens and cost to the job summary                                           |
 
 The checks table and the note about CI and agent files come from CI data, not from the model. The agent adds what a check cannot: what the change does, what it risks and what nobody checked.
 
@@ -135,6 +135,12 @@ Measured on 19 December 2026 with `claude-sonnet-5-5` at effort medium, on two c
 
 The cost is Claude Code's own estimate at list prices. The job summary of every run shows the same figures.
 
+### Benchmark
+
+A manual workflow, `review-benchmark`, replays the agent on earlier commits of this repository with known problems, as if each commit were a pull request. [The cases](.github/review-agent/benchmark/cases.json) name each commit, the problem a review should find in it and the commit that fixed it. Two commits without a known problem show how much the agent reports that is not a real problem.
+
+Each replay runs the checks at that commit and builds the same input as a pull request, with the commit message as title and description. It runs the agent through `scripts/ci/review-agent.sh`, like the review job, with the prompt and rules of the branch that starts the workflow. So two benchmark runs differ only in what changed between their branches. The agent never sees the expected findings: they are not on the runner that reviews. A person then labels every risk the agent reports as an expected finding, another real problem, or noise.
+
 ## Layout
 
 ```text
@@ -145,8 +151,8 @@ src/components/        shared components, including the scroll story engine
 src/styles/            colour tokens and the step logic for the stories
 tests/unit/            Vitest
 tests/e2e/             Playwright, desktop and phone
-scripts/ci/            check results, input and comment of the review agent
-.github/review-agent/  rules, prompt and answer format of the review agent
+scripts/ci/            check results, input, run, comment and benchmark of the review agent
+.github/review-agent/  rules, prompt, answer format and benchmark cases of the review agent
 ```
 
 ## License
