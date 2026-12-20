@@ -46,7 +46,7 @@ export function AgentsVisual() {
     <svg
       viewBox="0 0 480 480"
       role="img"
-      aria-label="Cartoon. One person measures what the agents load at the start: the always-loaded rules shrink from 216 KB to 27 KB. A robot checks the word バス against a dictionary and finds a bus, not a fish. Twenty variants of one icon on one screen. Two robots give the same image 7.8 and 5.5, then three robots score it together with five images whose scores are known. One writer robot and four reviewers. Label: 2,312 stories."
+      aria-label="Cartoon. One person measures the rules every agent reads at the start: they shrink from 216 KB to 27 KB. A robot checks the word バス against a dictionary and finds a bus, not a fish. Six icons made without looking all fail, then twenty versions of one icon on one screen. Two robots give the same image 7.8 and 5.5, then three robots score it together with five images whose scores are known. One writer robot and four reviewers. Label: 2,312 stories."
     >
       <g {...show(1, 99)}>
         <Ground />
@@ -185,7 +185,7 @@ export function AgentsVisual() {
         );
       })}
       <text {...show(3, 3, 700)} className="s story-text jo-small" x="40" y="124">
-        six rounds, no feedback
+        six rounds without looking
       </text>
       <g {...show(3, 3, 900)}>
         <Table x={236} width={176} />
@@ -342,19 +342,19 @@ export function AgentsVisual() {
       />
 
       <Caption from={1} until={1}>
-        always-loaded rules, measured
+        rules every agent reads first
       </Caption>
       <Caption from={2} until={2}>
         バス is a bus, not a fish
       </Caption>
       <Caption from={3} until={3}>
-        render, look, fix, repeat
+        draw it, look at it, fix it
       </Caption>
       <Caption from={4} until={4}>
         the same image, two scores
       </Caption>
       <Caption from={5} until={5}>
-        five known images in every round
+        five images with known scores
       </Caption>
       <Caption from={6} until={6}>
         one writer, four reviewers

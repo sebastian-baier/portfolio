@@ -12,7 +12,9 @@ const components: MDXComponents = {
   ResearchNotes,
   ScrollStory,
   Step,
-  h2: ({ children }) => <h2 className="mb-2 font-serif text-3xl text-navy">{children}</h2>,
+  h2: ({ children }) => (
+    <h2 className="mb-2 font-serif text-3xl text-navy [p+&]:mt-12">{children}</h2>
+  ),
   h3: ({ children }) => (
     <h3 className="mt-10 mb-2 font-serif text-2xl leading-tight text-navy">{children}</h3>
   ),

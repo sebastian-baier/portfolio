@@ -1,9 +1,9 @@
 export const meta = {
   title: 'How I run coding agents',
   outcome:
-    'Several coding agents build my Japanese learning app in parallel. I approve every change, a guard checks every action, and review loops check the results against real data.',
-  hook: 'Agent → checked commit',
-  card: 'My part: the whole setup. Approval points, a guard on every tool call, review loops and measured context. Built alone with Claude Code.',
+    'Several AI coding agents work on my Japanese learning app at the same time. I approve every change, a guard checks everything they do, and other agents check their work against real data.',
+  hook: 'AI writes, I approve',
+  card: 'My part: the whole setup. Where I approve, what agents may do without asking, and how other agents check their work. Built alone with Claude Code.',
   story: 'agents',
   facts: [
     { label: 'Project', value: 'Japanji, my Japanese learning app' },
@@ -13,17 +13,27 @@ export const meta = {
   ],
 };
 
+## Context
+
+Japanji is an app for learning Japanese. You learn the characters by drawing them, and every kanji gets a little story that helps you remember it. I build it alone, together with AI coding agents.
+
+A coding agent is an AI that works on code by itself. It reads files, runs commands and makes changes. That is fast. But an agent can also break things, touch passwords or call a task done when it isn’t.
+
+My goal: several agents work at the same time, and I keep control and quality. This page shows how.
+
 ## The setup
 
-Several agent sessions work at the same time, each in its own git worktree. They share databases under locks and leave each other notes in a small mailbox. A message from another session never counts as an approval.
+Each agent works in its own copy of the code, a git worktree, so they don’t get in each other’s way. When two need the same database, they take turns. They can leave each other notes in a small mailbox. But a note from another agent never counts as my OK.
 
 ### From task to commit
+
+Every change takes the same path. I give my OK twice: before the agent changes anything, and before the change is saved. A saved change is called a commit.
 
 <ApprovalFlow />
 
 ### The guard
 
-A guard hook checks every tool call before it runs. There are three outcomes.
+Agents act through tools. They read and write files, run commands and go online. A small program of mine, the guard, checks every one of these actions before it runs. There are three outcomes.
 
 <GuardOutcomes />
 
@@ -31,11 +41,11 @@ A guard hook checks every tool call before it runs. There are three outcomes.
 
 <Step id="context">
 
-## What every session loads
+## Short rules for every agent
 
-One instructions file is the index. Topic rules load only when the agent touches a matching file.
+Every agent reads my project rules when it starts. But an agent can only keep so much in mind, and every rule takes up room. So I split the rules up. One short file is the index, and the rules for a topic only load when the agent works on files of that topic.
 
-I measured what every session loads at the start. The always-loaded rules went from 216 KB to 27 KB. The main instructions file went from 34 KB to 14.6 KB.
+I measured what every agent reads at the start. It went from 216 KB to 27 KB, an eighth of what it was. The main file went from 34 KB to 14.6 KB.
 
 </Step>
 
@@ -43,39 +53,45 @@ I measured what every session loads at the start. The always-loaded rules went f
 
 ## Checked against the dictionary
 
-Common words had the wrong dictionary entry. バス came out as bass, the fish, instead of bus. 54 of 79 curated word packs pointed at the wrong word.
+Agents also write the learning content, like the word packs: small lists of words to learn. Every word has to point to the right entry in a Japanese dictionary database. That is harder than it sounds, because one Japanese word can have several meanings. バス (basu) can mean bus, or bass, the fish.
 
-Now review agents check words and texts against a dump of the dictionary database. Never against their memory, and never in the session that wrote the content. Lint and scripts run first. An empty result is allowed. A check that could not run is marked as skipped, never silently passed.
+That went wrong a lot. Everyday words pointed to the wrong entry, and バス came out as the fish. 54 of 79 hand-picked word packs pointed to a wrong word.
 
-After that, this kind of error did not come back. Later the reviewers even found 10 words where the database was wrong and the curated text was right.
+Now review agents check everything against a copy of the dictionary database. Never from memory, and never the same agent that wrote it. Simple scripts check what they can first. A reviewer is allowed to find nothing. If a check could not run, it is marked as skipped, so nothing passes by accident.
+
+After that, this kind of mistake did not come back. The reviewers even found 10 words where the database itself was wrong.
 
 </Step>
 
 <Step id="icons">
 
-## Icons: render, look, fix
+## Icons: draw, look, fix
 
-For SVG icons, six rounds went straight from path coordinates to me, with no feedback. All of them failed.
+The app needs small icons. An agent writes an icon as code, a list of points and lines. It does not see what it draws.
 
-What worked: render in Chromium, look at the PNG, fix, repeat. And show twenty variants of one symbol at once, instead of tweaking four symbols at the same time.
+For six rounds, the agent sent me that code without ever looking at the result. All six failed.
+
+What worked: turn the code into a picture in a browser, let the agent look at it, fix it and repeat. It also helps to show twenty versions of one icon side by side, instead of changing four icons at once.
 
 </Step>
 
 <Step id="judges">
 
-## Two judges, two scores
+## One image, two scores
 
-Judge agents score the pixel art. Two of them gave the very same image 7.8 and 5.5.
+Agents also draw pixel art for the app. Other agents, the judges, score each image, so I know which ones are good enough.
+
+But a judge is only useful if it is consistent. Two of mine gave the very same image 7.8 and 5.5.
 
 </Step>
 
 <Step id="references">
 
-## Three judges and known scores
+## Images with known scores
 
-Now three judges score each image, each in a different order. Five reference images with known scores go into every round.
+Now three judges score each image, and each one sees the images in a different order. Every round also has five images whose scores I already know.
 
-If a reference lands more than a point off, the round does not count. A new set of judges scores it again.
+If a judge is more than a point off on one of those, the round does not count. New judges score it again.
 
 </Step>
 
@@ -83,9 +99,11 @@ If a reference lands more than a point off, the round does not count. A new set 
 
 ## Four reviewers for kanji stories
 
-One writer agent and four reviewer personas replaced my evening reviews: a rule keeper, a picture director, a 12-year-old learner and a German editor. 2,312 stories were redone in 30 batches.
+Kanji are the Chinese characters used in Japanese. In the app, every kanji gets a little story that helps you remember it.
 
-When four reviewers running in parallel hit the usage limit, the second round switched to one agent playing all four. It costs about a quarter. The first round keeps one agent per persona, because independence matters there.
+I used to review these stories myself in the evenings. Now one agent writes them and four reviewer agents check them. Each reviewer plays a different role: a rule keeper, a picture director, a 12-year-old learner and a German editor. This way, 2,312 stories were redone in 30 batches.
+
+Running four reviewers at once hit my usage limit. So in the second round, one agent plays all four roles, at about a quarter of the cost. The first round still uses four separate agents, because there each view should be independent.
 
 </Step>
 
@@ -94,22 +112,22 @@ When four reviewers running in parallel hit the usage limit, the second round sw
 <Decisions
   items={[
     {
-      choice: 'My approval before every change and every commit',
-      insteadOf: 'agents that commit on their own',
-      why: 'I keep control and I keep thinking along. Done right, the quality goes up. For some work you can decide against it, but you have to know when.',
-      price: 'Agents wait for me, so I am the slowest part of the loop.',
+      choice: 'My OK before every change and before it is saved',
+      insteadOf: 'agents that change and save code on their own',
+      why: 'I keep control and keep thinking along. Done right, the quality goes up. For some work you can skip it, but you have to know when.',
+      price: 'Agents wait for me, so I am the slowest part.',
     },
     {
-      choice: 'Three judges and five known images',
+      choice: 'Three judges and five images with known scores',
       insteadOf: 'one judge per image',
-      why: 'One judge gave 7.8 and another 5.5 for the same image. With known images in every round, I can tell when the judges are off.',
-      price: 'Every image is scored three times, and some rounds run again.',
+      why: 'Two judges gave the same image 7.8 and 5.5. With known images in every round, I can see when the judges are off.',
+      price: 'Every image is scored three times, and some rounds run twice.',
     },
     {
       choice: 'One agent playing all four reviewers in round two',
-      insteadOf: 'four reviewer agents in parallel',
-      why: 'Four agents in parallel hit the usage limit. One agent playing all four costs about a quarter.',
-      price: 'The four views are less independent. So round one keeps one agent per persona.',
+      insteadOf: 'four reviewer agents at once',
+      why: 'Four agents at once hit the usage limit. One agent playing all four costs about a quarter.',
+      price: 'The four views are less independent. That is why round one still uses four agents.',
     },
   ]}
 />
@@ -151,4 +169,4 @@ I follow current AI topics and write down my own view on each.
 
 ## Where it comes from
 
-I started this at work as a shared template for developers and agents, and brought it in step by step within strict company AI guidelines. I use the same setup in my own projects.
+It started at work. I built a shared template, a starting point for new projects, with rules for developers and agents alike. I brought it in step by step, within strict company AI guidelines. I use the same setup in my own projects.

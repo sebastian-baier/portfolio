@@ -75,24 +75,24 @@ type FlowStep = {
 
 const flow: FlowStep[] = [
   { who: 'task', title: 'A task' },
-  { who: 'agent', title: 'The agent proposes the change in the task list' },
-  { who: 'me', title: 'I approve', note: 'Nothing changes before this.' },
+  { who: 'agent', title: 'The agent writes its plan into the task list' },
+  { who: 'me', title: 'I say OK', note: 'Before that, the agent changes nothing.' },
   {
     who: 'agent',
-    title: 'The agent makes the change in its own worktree',
-    note: 'The guard checks every tool call. Deleting a test, weakening an assertion or skipping a failing test needs my OK.',
+    title: 'The agent makes the change in its own copy of the code',
+    note: 'The guard checks every action. Deleting a test, making a test easier to pass or skipping a failing test needs my OK.',
   },
   {
     who: 'agent',
-    title: 'A reviewer agent with fresh context checks the change and posts a review in chat',
+    title: 'A second agent reviews the change with fresh eyes and posts its review in the chat',
   },
-  { who: 'me', title: 'I approve again', note: 'Nothing is committed before this.' },
+  { who: 'me', title: 'I say OK again', note: 'Before that, nothing is saved.' },
   {
     who: 'script',
-    title: 'The commit script checks the diff',
-    note: 'It compares a digest of the diff with the one the agent read. If the diff changed, it refuses the commit.',
+    title: 'A script checks that it is still the same change',
+    note: 'It compares a fingerprint of the change with the one from the review. If anything changed, it refuses to save.',
   },
-  { who: 'commit', title: 'Commit' },
+  { who: 'commit', title: 'The change is saved as a commit' },
 ];
 
 /** From a task to a commit, with the two points where I approve. */
@@ -120,32 +120,42 @@ type Outcome = {
 };
 
 const outcomes: Outcome[] = [
-  { verdict: 'allow', label: 'Allow', effect: 'It runs.', examples: ['Work inside the project'] },
+  {
+    verdict: 'allow',
+    label: 'Allow',
+    effect: 'It runs.',
+    examples: ['Work inside the project folder'],
+  },
   {
     verdict: 'ask',
     label: 'Ask',
     effect: 'It waits for my OK.',
-    examples: ['Leaving the project', 'Pushing', 'Publishing', 'Network access to other hosts'],
+    examples: [
+      'Anything outside the project folder',
+      'Uploading code',
+      'Publishing anything',
+      'Connecting to other servers',
+    ],
   },
   {
     verdict: 'deny',
     label: 'Deny',
     effect: 'It never runs.',
     examples: [
-      'Credentials and .env files',
-      'Changes to the agent’s own settings or hooks',
-      'Any call, if the guard itself fails',
+      'Passwords, keys and .env files',
+      'Changing its own settings or safety checks',
+      'Everything, if the guard itself breaks',
     ],
   },
 ];
 
-/** Every tool call goes through the guard first. Three outcomes, with examples. */
+/** Every action an agent takes goes through the guard first. Three outcomes, with examples. */
 export function GuardOutcomes() {
   return (
     <figure className="guard">
       <p className="guard-call">
         <span className="guard-icon">{glyphs.guard}</span>
-        Every tool call goes through the guard before it runs
+        Every action an agent takes goes through the guard first
       </p>
       <ul className="guard-outcomes">
         {outcomes.map(({ verdict, label, effect, examples }) => (
