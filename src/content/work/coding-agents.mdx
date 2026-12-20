@@ -53,9 +53,9 @@ I measured what every agent reads at the start. It went from 216 KB to 27 KB, an
 
 ## Checked against the dictionary
 
-Agents also write the learning content, like the word packs: small lists of words to learn. Every word has to point to the right entry in a Japanese dictionary database. That is harder than it sounds, because one Japanese word can have several meanings. バス (basu) can mean bus, or bass, the fish.
+Agents also write the learning content, like the word packs: small lists of words to learn. The words come from a Japanese dictionary database, and one word can have several entries there. バス (basu) can mean bus, or bass, the fish.
 
-That went wrong a lot. Everyday words pointed to the wrong entry, and バス came out as the fish. 54 of 79 hand-picked word packs pointed to a wrong word.
+The app shows only one meaning per word. But the agents had sorted the entries in the wrong order, so everyday words often got an odd meaning. バス came out as the fish. 54 of 79 hand-picked word packs pointed to a wrong word.
 
 Now review agents check everything against a copy of the dictionary database. Never from memory, and never the same agent that wrote it. Simple scripts check what they can first. A reviewer is allowed to find nothing. If a check could not run, it is marked as skipped, so nothing passes by accident.
 
