@@ -196,6 +196,10 @@ describe('scoreRuns and summarize', () => {
     expect(() => scoreRuns(runs, partial, cases)).toThrow('docs/1/risk/2: "A1"');
   });
 
+  it('names the missing labels when there is no labels file yet', () => {
+    expect(() => scoreRuns(runs, {}, cases)).toThrow('Missing or wrong labels');
+  });
+
   it('prints the README tables, one column per variant', () => {
     const scored = scoreRuns(runs, labels, cases);
     const tables = renderTables(cases, [

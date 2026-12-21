@@ -141,10 +141,10 @@ function list(dir) {
 /**
  * Joins answers, labels and usage. Fails when a label is missing or not allowed.
  * @param {{ id: string, run: number, agent?: any }[]} runs
- * @param {{ items: Record<string, string>, refs: Record<string, string> }} labels
+ * @param {{ items?: Record<string, string>, refs?: Record<string, string> }} labels
  * @param {{ id: string, expected: { id: string }[] }[]} cases
  */
-export function scoreRuns(runs, labels, cases) {
+export function scoreRuns(runs, { items: itemLabels = {}, refs: refLabels = {} }, cases) {
   const problems = [];
   const label = (key, value, allowed) => {
     if (!allowed.includes(value)) problems.push(`${key}: "${value ?? ''}"`);
@@ -158,12 +158,12 @@ export function scoreRuns(runs, labels, cases) {
       ...entry.item,
       label: label(
         entry.key,
-        labels.items[entry.key],
+        itemLabels[entry.key],
         entry.kind === 'risk' ? [...expected, 'real', 'noise'] : [...expected, '-'],
       ),
       lines: entry.refs.map((ref) => ({
         ref: `${ref.path}:${ref.line}`,
-        label: label(refKey(entry.key, ref), labels.refs[refKey(entry.key, ref)], [
+        label: label(refKey(entry.key, ref), refLabels[refKey(entry.key, ref)], [
           'ok',
           'wrong',
           'diff',
