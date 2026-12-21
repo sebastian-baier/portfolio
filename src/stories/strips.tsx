@@ -293,7 +293,210 @@ const japanji = [
   },
 ];
 
+const brain = [
+  {
+    caption: 'My first n8n project. I built all three workflows myself, in the n8n editor.',
+    drawing: (
+      <Panel>
+        <g {...show(1)}>
+          <Me x={52} arms="forward" />
+          <path
+            d="M84 124h140M94 124v34M214 124v34"
+            stroke="var(--muted)"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path d="M154 110v14" stroke="var(--navy)" strokeWidth="4" strokeLinecap="round" />
+          <rect
+            x="98"
+            y="34"
+            width="112"
+            height="76"
+            rx="8"
+            fill="var(--bg)"
+            stroke="var(--navy)"
+            strokeWidth="4"
+          />
+        </g>
+        {/* Three workflows: capture, serve, chat. */}
+        {[108, 143, 178].map((x, i) => (
+          <rect
+            key={x}
+            {...show(1, 99, 300 + i * 300)}
+            x={x}
+            y="62"
+            width="22"
+            height="20"
+            rx="5"
+            fill="var(--coral)"
+            stroke="var(--coral-strong)"
+            strokeWidth="3"
+          />
+        ))}
+        <path
+          {...draw(1, 99, { delay: 1200, draw: 500 })}
+          d="M130 72h13M165 72h13"
+          pathLength={1}
+          stroke="var(--navy)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </Panel>
+    ),
+  },
+  {
+    caption:
+      'Claude Code drafted the prompt, docs and test notes. I reviewed every rule and every diff.',
+    drawing: (
+      <Panel>
+        <g {...show(2)}>
+          <Me x={56} arms="forward" />
+        </g>
+        <g {...show(2, 99, 250)}>
+          <Robot x={166} y={FLOOR} scale={0.84} />
+        </g>
+        <g {...show(2, 99, 550, 's-pop')}>
+          <path
+            d="M92 80h40v50h-40zM100 94h24M100 106h24M100 118h14"
+            fill="var(--bg)"
+            stroke="var(--navy)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </g>
+        <path
+          {...draw(2, 99, { delay: 900, draw: 500 })}
+          d="M98 58l9 9l18 -20"
+          pathLength={1}
+          fill="none"
+          stroke="var(--coral-strong)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Panel>
+    ),
+  },
+  {
+    caption: 'The MCP server checks the rule twice before an agent gets an entry.',
+    drawing: (
+      <Panel>
+        <g {...show(3)}>
+          <rect
+            x="82"
+            y="46"
+            width="58"
+            height="112"
+            rx="6"
+            fill="var(--bg)"
+            stroke="var(--navy)"
+            strokeWidth="4"
+          />
+          <path d="M94 64h34M94 78h34" stroke="var(--idle)" strokeWidth="4" strokeLinecap="round" />
+          <Robot x={210} y={FLOOR} scale={0.72} />
+        </g>
+        {/* A confidential entry, with a lock. It stays outside. */}
+        <g {...show(3, 99, 250)}>
+          <rect
+            x="16"
+            y="96"
+            width="34"
+            height="42"
+            rx="5"
+            fill="var(--bg)"
+            stroke="var(--navy)"
+            strokeWidth="3"
+          />
+          <path
+            d="M28 116v-5a5 5 0 0 1 10 0v5"
+            fill="none"
+            stroke="var(--navy)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <rect
+            x="24"
+            y="116"
+            width="18"
+            height="13"
+            rx="2"
+            fill="var(--coral)"
+            stroke="var(--coral-strong)"
+            strokeWidth="2"
+          />
+        </g>
+        {/* Two checks of the same rule. */}
+        {[104, 134].map((y, i) => (
+          <g key={y}>
+            <circle
+              {...show(3, 99, 550 + i * 300)}
+              cx="111"
+              cy={y}
+              r="11"
+              fill="var(--bg)"
+              stroke="var(--coral-strong)"
+              strokeWidth="3"
+            />
+            <path
+              {...draw(3, 99, { delay: 650 + i * 300, draw: 300 })}
+              d={`M105 ${y}l4 4l8 -8`}
+              pathLength={1}
+              fill="none"
+              stroke="var(--coral-strong)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        ))}
+        {/* A published entry reaches the agent. */}
+        <g {...show(3, 99, 1150, 's-pop')}>
+          <path
+            d="M150 96h34v42h-34zM158 108h18M158 118h18M158 128h10"
+            fill="var(--bg)"
+            stroke="var(--navy)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </g>
+      </Panel>
+    ),
+  },
+  {
+    caption: 'Its limits: keyword search, one shared token, and not hardened for production.',
+    drawing: (
+      <Panel>
+        {/* Two clients, the n8n chat agent and Claude Code, share one token. */}
+        <g {...show(4)}>
+          <Robot x={56} y={FLOOR} scale={0.84} />
+        </g>
+        <g {...show(4, 99, 250)}>
+          <Robot x={184} y={FLOOR} scale={0.84} />
+        </g>
+        <g {...show(4, 99, 600, 's-pop')}>
+          <circle
+            cx="101"
+            cy="124"
+            r="12"
+            fill="var(--coral)"
+            stroke="var(--coral-strong)"
+            strokeWidth="4"
+          />
+          <path
+            d="M113 124h38M139 124v11M148 124v8"
+            stroke="var(--coral-strong)"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </g>
+      </Panel>
+    ),
+  },
+];
+
 /** Four drawings with a caption each. The captions are real text. */
-export const strips = { gymnasia, japanji };
+export const strips = { gymnasia, japanji, brain };
 
 export type StripName = keyof typeof strips;
