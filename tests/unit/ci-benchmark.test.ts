@@ -2,11 +2,22 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CASES_FILE, MAX_RUNS, plan } from '../../scripts/ci/benchmark-plan.mjs';
 import { AGENT_FILES, agentVersion, renderReport } from '../../scripts/ci/benchmark-report.mjs';
-import { diffSection, lineRefs, scoreRuns, summarize } from '../../scripts/ci/benchmark-score.mjs';
+import {
+  diffSection,
+  lineRefs,
+  markdownTable,
+  renderTables,
+  scoreRuns,
+  summarize,
+} from '../../scripts/ci/benchmark-score.mjs';
 
 const read = (file: string) => readFileSync(file, 'utf8');
 const file = JSON.parse(read(CASES_FILE)) as {
-  cases: { id: string; commit: string; expected: { id: string; finding: string }[] }[];
+  cases: {
+    id: string;
+    commit: string;
+    expected: { id: string; short: string; finding: string }[];
+  }[];
 };
 
 describe('cases', () => {
@@ -16,6 +27,13 @@ describe('cases', () => {
     for (const entry of file.cases) expect(entry.commit).toMatch(/^[0-9a-f]{40}$/);
     const findings = file.cases.flatMap((entry) => entry.expected.map((expected) => expected.id));
     expect(new Set(findings).size).toBe(findings.length);
+  });
+
+  it('gives every expected finding a short title for the README table', () => {
+    for (const expected of file.cases.flatMap((entry) => entry.expected)) {
+      expect(expected.short.length).toBeGreaterThan(10);
+      expect(expected.short.length).toBeLessThan(expected.finding.length);
+    }
   });
 });
 
@@ -132,7 +150,13 @@ describe('diffSection', () => {
 });
 
 describe('scoreRuns and summarize', () => {
-  const cases = [{ id: 'docs', commit: 'a'.repeat(40), expected: [{ id: 'E1', finding: 'x' }] }];
+  const cases = [
+    {
+      id: 'docs',
+      commit: 'a'.repeat(40),
+      expected: [{ id: 'E1', short: 'missing images', finding: 'x' }],
+    },
+  ];
   const answer = {
     type: 'result',
     subtype: 'success',
@@ -170,5 +194,35 @@ describe('scoreRuns and summarize', () => {
   it('refuses to score while a label is missing or not allowed', () => {
     const partial = { items: { ...labels.items, 'docs/1/risk/2': 'A1' }, refs: {} };
     expect(() => scoreRuns(runs, partial, cases)).toThrow('docs/1/risk/2: "A1"');
+  });
+
+  it('prints the README tables, one column per variant', () => {
+    const scored = scoreRuns(runs, labels, cases);
+    const tables = renderTables(cases, [
+      { name: 'Before', runs: scored },
+      { name: 'After', runs: scored },
+    ]);
+    expect(tables).toContain('| `aaaaaaa` | E1: missing images | 1 of 1 | 1 of 1 |');
+    expect(tables).toContain(
+      '| Cited lines that are lines of `pr.diff` | 1 of 2 (50%) | 1 of 2 (50%) |',
+    );
+    expect(tables).toMatch(/\| Cost per run \(median\) +\| \$0\.040 +\| \$0\.040 +\|/);
+  });
+});
+
+describe('markdownTable', () => {
+  it('pads every column to its widest cell, as Biome formats a table', () => {
+    expect(
+      markdownTable([
+        ['Name', 'Before'],
+        ['A long row name', '1'],
+      ]),
+    ).toBe(
+      [
+        '| Name            | Before |',
+        '| --------------- | ------ |',
+        '| A long row name | 1      |',
+      ].join('\n'),
+    );
   });
 });

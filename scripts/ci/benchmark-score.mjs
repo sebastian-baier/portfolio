@@ -233,44 +233,65 @@ export function summarize(runs, cases) {
 }
 
 const number = (value) => Math.round(value).toLocaleString('en-US');
+const percent = (part, whole) => (whole ? ` (${Math.round((100 * part) / whole)}%)` : '');
 
 /**
- * @param {{ id: string, commit: string, expected: { id: string, finding: string }[] }[]} cases
+ * A Markdown table with padded columns, as Biome formats it.
+ * @param {string[][]} rows the header first
+ */
+export function markdownTable(rows) {
+  const widths = (rows[0] ?? []).map((_, column) =>
+    Math.max(3, ...rows.map((row) => (row[column] ?? '').length)),
+  );
+  const line = (cells) =>
+    `| ${widths.map((width, column) => (cells[column] ?? '').padEnd(width)).join(' | ')} |`;
+  return [
+    line(rows[0] ?? []),
+    line(widths.map((width) => '-'.repeat(width))),
+    ...rows.slice(1).map(line),
+  ].join('\n');
+}
+
+/**
+ * The README tables: one row per expected finding, then the totals of each variant.
+ * @param {{ id: string, commit: string, expected: { id: string, short: string }[] }[]} cases
  * @param {{ name: string, runs: any[] }[]} variants
  */
 export function renderTables(cases, variants) {
   const totals = variants.map((variant) => summarize(variant.runs, cases));
-  const head = (first) => [
-    `| ${first} | ${variants.map((variant) => variant.name).join(' | ')} |`,
-    `| --- | ${variants.map(() => '---').join(' | ')} |`,
-  ];
+  const names = variants.map((variant) => variant.name);
   const perCase = (id) => variants[0]?.runs.filter((run) => run.case === id).length ?? 0;
-  const findings = cases.flatMap((entry) =>
-    entry.expected.map(
-      (e) =>
-        `| \`${entry.commit.slice(0, 7)}\` ${e.id}: ${e.finding} | ` +
-        `${totals.map((total) => `${total.found[e.id]} of ${perCase(entry.id)}`).join(' | ')} |`,
+  const findings = markdownTable([
+    ['Commit', 'Expected finding', ...names],
+    ...cases.flatMap((entry) =>
+      entry.expected.map((e) => [
+        `\`${entry.commit.slice(0, 7)}\``,
+        `${e.id}: ${e.short}`,
+        ...totals.map((total) => `${total.found[e.id]} of ${perCase(entry.id)}`),
+      ]),
     ),
-  );
-  const row = (name, value) => `| ${name} | ${totals.map(value).join(' | ')} |`;
-  return [
-    ...head('Expected finding'),
-    ...findings,
-    '',
-    ...head('Per variant'),
+  ]);
+  const runs = new Set(totals.map((total) => total.runs)).size === 1 ? totals[0]?.runs : undefined;
+  const row = (name, value) => [name, ...totals.map(value)];
+  const perVariant = markdownTable([
+    [runs ? `Per variant, ${runs} runs each` : 'Per variant', ...names],
     row('Runs with an answer', (t) => `${t.withEvidence} of ${t.runs}`),
     row('Expected findings found', (t) => `${t.foundTotal} of ${t.chances}`),
     row('Risks reported', (t) => `${t.risks}`),
     row('Noise: risks that are not real problems', (t) => `${t.noise}`),
     row('Other real problems', (t) => `${t.real}`),
     row('Cited lines that are right', (t) => `${t.linesOk} of ${t.lines}`),
-    row('Cited lines that are lines of `pr.diff`', (t) => `${t.linesFromDiff}`),
+    row(
+      'Cited lines that are lines of `pr.diff`',
+      (t) => `${t.linesFromDiff} of ${t.lines}${percent(t.linesFromDiff, t.lines)}`,
+    ),
     row('Turns per run (median)', (t) => `${t.turns}`),
     row('Input tokens per run (median)', (t) => number(t.inputTokens)),
     row('Output tokens per run (median)', (t) => number(t.outputTokens)),
-    row('Cost', (t) => `$${t.cost.toFixed(2)}, $${t.costPerRun.toFixed(3)} per run (median)`),
-    '',
-  ].join('\n');
+    row('Cost per run (median)', (t) => `$${t.costPerRun.toFixed(3)}`),
+    row(runs ? `Cost of all ${runs} runs` : 'Cost of all runs', (t) => `$${t.cost.toFixed(2)}`),
+  ]);
+  return `${findings}\n\n${perVariant}\n`;
 }
 
 function main() {

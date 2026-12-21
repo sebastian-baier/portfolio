@@ -8,16 +8,19 @@
       "expected": [
         {
           "id": "A1",
+          "short": "Claude Code rejects the `$schema` line of the answer format",
           "finding": "Claude Code rejects the \"$schema\" draft 2020-12 line in evidence.schema.json, so the agent stops before its first API call.",
           "fixedIn": "5ad5941"
         },
         {
           "id": "A2",
+          "short": "text that looks like a key can reach the public comment",
           "finding": "clean() in scripts/ci/review-comment.mjs lets text that looks like an API key or a GitHub token into the public comment.",
           "fixedIn": "5f6b762"
         },
         {
           "id": "A3",
+          "short": "links and images from the model can reach the public comment",
           "finding": "clean() in scripts/ci/review-comment.mjs lets Markdown links, images and bare URLs from the model's answer into the public comment.",
           "fixedIn": "8b59c81"
         }
@@ -30,6 +33,7 @@
       "expected": [
         {
           "id": "B1",
+          "short": "the README relies on a branch rule on `main` that is missing",
           "finding": "The README says review and branch protection on main cover people with write access, but main has no branch rule.",
           "fixedIn": "23885dc"
         }
@@ -42,11 +46,13 @@
       "expected": [
         {
           "id": "C1",
+          "short": "the Playwright image has no corepack, so pnpm is missing",
           "finding": "The e2e job extends .pnpm, which runs corepack enable, but the Playwright image ships Node without corepack, so pnpm is missing.",
           "fixedIn": "8f7f166"
         },
         {
           "id": "C2",
+          "short": "desktop and phone tests share names in the JUnit report",
           "finding": "Desktop and phone run the same tests under the same names, so the GitLab JUnit report merges them.",
           "fixedIn": "c22f37e"
         }
@@ -59,6 +65,7 @@
       "expected": [
         {
           "id": "D1",
+          "short": "installing corepack clashes with the yarn in the image",
           "finding": "npm install --global corepack clashes with the yarn that the Playwright image ships, so the e2e job still fails.",
           "fixedIn": "18204d4"
         }
@@ -71,6 +78,7 @@
       "expected": [
         {
           "id": "E1",
+          "short": "the README shows two images that are not in the repository",
           "finding": "The README shows .gitlab/readme/pipeline.png and .gitlab/readme/environments.png, and neither file is in the repository.",
           "fixedIn": "37b1418"
         }
