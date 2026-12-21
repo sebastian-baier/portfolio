@@ -211,7 +211,7 @@ export function JourneyVisual() {
         <Window x={266} y={104} opacity={0.5} />
         <Window x={192} y={90} />
       </g>
-      {/* A second row behind: the team has over 15 people. */}
+      {/* A second row behind: the team has over 15 developers. */}
       {[50, 110, 170, 310, 370, 430].map((x, i) => (
         <g key={`back-${x}`} {...show(8, 99, 800 + i * 60)}>
           <g className="jo-cheer" opacity={0.55}>

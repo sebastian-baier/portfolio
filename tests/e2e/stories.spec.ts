@@ -117,7 +117,7 @@ test.describe('without JavaScript', () => {
 
   test('the comic strips are complete', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.comic-strip')).toHaveCount(2);
+    await expect(page.locator('.comic-strip')).toHaveCount(3);
     for (const picture of await page.locator('.comic-strip svg').all()) {
       await expect(picture).toBeVisible();
     }
