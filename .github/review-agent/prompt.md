@@ -20,10 +20,6 @@ Paths are relative to the repository root, which is checked out at the head of t
 
 The comment shows the checks table straight from `checks.json`, so do not repeat it. Say what the results mean for this change: what the checks cover and what they do not.
 
-## Line numbers
-
-A line number is the line in the file at the head commit, as the Read tool shows it. It is never a line of `pr.diff`. In the diff, a hunk header `@@ -a,b +c,d @@` means that the hunk starts at line c of the new file. Before you cite `path:line`, read the file at that line and check that it shows what you write about. If you have not checked it, give the path without a line.
-
 ## What counts as a risk
 
 - A rule the change breaks. Name the rule, for example "R7".
