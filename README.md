@@ -143,16 +143,16 @@ Each replay runs the checks at that commit and builds the same input as a pull r
 
 **Results.** Measured on 20 December 2026: 7 commits, 3 runs each, Claude Code 2.1.352 with `claude-sonnet-5-5` at effort medium. Between the two variants only the prompt changed. After adds a rule: a line number is the line in the file, never a line of `pr.diff`, and the agent reads a line before it cites it (`53f2f5a`).
 
-| Commit    | Expected finding                                                    | Before | After  |
-| --------- | ------------------------------------------------------------------- | ------ | ------ |
-| `f04ec17` | A1: Claude Code rejects the `$schema` line of the answer format     | 0 of 3 | 0 of 3 |
-| `f04ec17` | A2: text that looks like a key can reach the public comment         | 1 of 3 | 0 of 3 |
-| `f04ec17` | A3: links and images from the model can reach the public comment    | 2 of 3 | 0 of 3 |
-| `6103b48` | B1: the README relies on a branch rule on `main` that is missing    | 1 of 3 | 0 of 3 |
-| `b8e5344` | C1: the Playwright image has no corepack, so pnpm is missing        | 3 of 3 | 3 of 3 |
-| `b8e5344` | C2: desktop and phone tests share names in the JUnit report         | 0 of 3 | 0 of 3 |
-| `8f7f166` | D1: installing corepack clashes with the yarn in the image          | 0 of 3 | 0 of 3 |
-| `1a6cf45` | E1: the README shows two images that are not in the repository      | 3 of 3 | 3 of 3 |
+| Commit    | Expected finding                                                 | Before | After  |
+| --------- | ---------------------------------------------------------------- | ------ | ------ |
+| `f04ec17` | A1: Claude Code rejects the `$schema` line of the answer format  | 0 of 3 | 0 of 3 |
+| `f04ec17` | A2: text that looks like a key can reach the public comment      | 1 of 3 | 0 of 3 |
+| `f04ec17` | A3: links and images from the model can reach the public comment | 2 of 3 | 0 of 3 |
+| `6103b48` | B1: the README relies on a branch rule on `main` that is missing | 1 of 3 | 0 of 3 |
+| `b8e5344` | C1: the Playwright image has no corepack, so pnpm is missing     | 3 of 3 | 3 of 3 |
+| `b8e5344` | C2: desktop and phone tests share names in the JUnit report      | 0 of 3 | 0 of 3 |
+| `8f7f166` | D1: installing corepack clashes with the yarn in the image       | 0 of 3 | 0 of 3 |
+| `1a6cf45` | E1: the README shows two images that are not in the repository   | 3 of 3 | 3 of 3 |
 
 | Per variant, 21 runs each               | Before         | After          |
 | --------------------------------------- | -------------- | -------------- |
