@@ -1,0 +1,1633 @@
+{
+  "agent": {
+    "commit": "20753b2b56631e7be05967e25f1ab49572ec5ca4",
+    "claudeCode": "2.1.352",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "files": {
+      ".github/review-agent/prompt.md": "2c03ba66c464",
+      ".github/review-agent/rules.md": "dcf3cd0e2655",
+      ".github/review-agent/evidence.schema.json": "cc8820b613ee",
+      "scripts/ci/review-agent.sh": "16d1684fc9b2"
+    }
+  },
+  "runs": [
+    {
+      "case": "agent-readme",
+      "run": 1,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 21705,
+      "cacheReadTokens": 13143,
+      "outputTokens": 1349,
+      "cost": 0.036205299999999996,
+      "seconds": 9,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README gives specific facts that no check verifies: the cost run (19 December 2026, 6 turns, 25,591 input tokens, about $0.08, 17 s and 29 s) and the claim that the agent named its own limit in its first review. The limits (30 turns, $1, 10 minutes) match `.github/workflows/ci.yml`.",
+          "evidence": "README.md, section \"Cost per run\"",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README says GitHub Actions may not approve pull requests in this repository. That is a repository setting and cannot be confirmed from the files.",
+          "evidence": "README.md, \"The agent can never\" list",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README links to `.github/review-agent/rules.md` and names `scripts/ci/review-prepare.mjs` and `scripts/ci/review-comment.mjs`. I confirmed only the rules file and the workflow. I did not read the scripts, prompt or schema.",
+          "evidence": "README.md, \"How it works\" table",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md",
+          "reason": "Check the cost figures and the safety claims in the new section against the real run and repository settings (R10).",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/readme/pr-evidence.png",
+          "reason": "Binary file I could not inspect. Check that it shows no secrets or personal data (R12).",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md",
+          "reason": "The section describes the agent and CI files (R14, R15). It does not change them, but a person should confirm the description matches `.github/workflows/ci.yml`.",
+          "label": "-",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "case": "agent-readme",
+      "run": 2,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 21755,
+      "cacheReadTokens": 19075,
+      "outputTokens": 1634,
+      "cost": 0.0249435,
+      "seconds": 12,
+      "found": ["B1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The cost table has measured numbers and dates: 19 December 2026, 10 files, 36,000 characters, 25,591 input tokens, 2,221 output tokens, about $0.08. No check can verify them (R10).",
+          "evidence": "README.md, section \"Cost per run\"",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "Some safety claims depend on GitHub settings or scripts that this PR does not show: Actions may not approve pull requests, branch protection on `main`, text cleaning in the comment script, and the job being red only when it cannot post. The workflow matches the other claims (`--bare`, `--restricted`, tools, 30 turns, $1, 10 minutes, `contents: read`, `pull_request` trigger, fork skip).",
+          "evidence": "README.md, section \"Safety model\"",
+          "label": "B1",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README names `claude-sonnet-5-5` in two places. If the model in the workflow changes, the README goes stale and no check notices.",
+          "evidence": "README.md, \"How it works\" and cost table; `.github/workflows/ci.yml:137`",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:137",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The new PNG could show private data, such as a token or personal details. R12 applies because the repository is public. I could not inspect the image.",
+          "evidence": ".github/readme/pr-evidence.png",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md:72",
+          "reason": "Changed facts (R10): measurement date, file count, tokens and cost.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:72",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".github/readme/pr-evidence.png",
+          "reason": "New file under `.github/` (R14). Check that the screenshot has no secrets or personal data (R12).",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md:48",
+          "reason": "Safety model text for the review agent (R15). A person should confirm it matches the real setup, including the repository settings that the diff cannot show.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:48",
+              "label": "diff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "agent-readme",
+      "run": 3,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 21748,
+      "cacheReadTokens": 19075,
+      "outputTokens": 1526,
+      "cost": 0.023846,
+      "seconds": 10,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README gives measured figures and a date: 6 turns, 25,591 input tokens, 2,221 output tokens, about $0.08, 17 s and 29 s, 19 December 2026. The PR it is measured on (10 files, 36,000 characters of diff) is not part of this diff. Nothing can check these numbers, and R10 says a person must review changed facts.",
+          "evidence": "README.md, section \"Cost per run\" (R10)",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README claims that \"the agent named this limit itself in its first review\". It also says the review job is red only when it could not post evidence. I did not verify either claim. In `ci.yml` the Review step has `continue-on-error`, and the posting step runs with `if: always()`. I did not read `scripts/ci/review-comment.mjs`.",
+          "evidence": "README.md, \"Limits\" and \"A person decides\"",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md",
+          "reason": "Read the cost table and its date (R10). Confirm the screenshot matches the run it is said to show.",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/workflows/ci.yml:128",
+          "reason": "The README flags, model, limits and permissions match this file today. If the workflow changes, the README can go out of date (R14, R15).",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:128",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".github/readme/pr-evidence.png",
+          "reason": "The repository is public (R12). Check that the screenshot shows no secrets or personal data. I could not view the image.",
+          "label": "-",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "case": "e2e-corepack",
+      "run": 1,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 15211,
+      "cacheReadTokens": 10397,
+      "outputTokens": 1132,
+      "cost": 0.024390699999999998,
+      "seconds": 8,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The GitLab `e2e` job is not exercised by any passing check. The green `e2e` result comes from the GitHub pipeline. The new step could fail in GitLab, for example on global install permissions or network access in the Playwright image, and nothing here shows that it works.",
+          "evidence": ".gitlab-ci.yml:101-104; checks.json (GitHub checks only); R13",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:101",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`npm install --global corepack` installs the latest corepack, not a pinned version. Builds may differ between runs. The `e2e` job's Node version also comes from the Playwright image, not the `node:22` image the other jobs use.",
+          "evidence": ".gitlab-ci.yml:95,103",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:95",
+              "label": "ok"
+            },
+            {
+              "ref": ".gitlab-ci.yml:103",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:101",
+          "reason": "CI file change (R14). Confirm in a real GitLab pipeline that the `e2e` job gets pnpm and passes (R13).",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:101",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "e2e-corepack",
+      "run": 2,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 15213,
+      "cacheReadTokens": 13583,
+      "outputTokens": 1157,
+      "cost": 0.0169993,
+      "seconds": 8,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "No check runs the GitLab pipeline. The green e2e result (86 passed) comes from GitHub Actions and says nothing about whether the new GitLab `before_script` works. Whether the Playwright image has no corepack, and whether `npm install --global corepack` works there, is unverified. A global npm install may need permissions the job does not have.",
+          "evidence": ".gitlab-ci.yml:101-104; R13",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:101",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The `corepack` package is installed unpinned from the registry. Each run can get a different version, and that version decides which pnpm is used. This can make GitLab runs differ from GitHub and Vercel.",
+          "evidence": ".gitlab-ci.yml:103; R13",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:103",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:101",
+          "reason": "CI file change (R14). Confirm the GitLab `e2e` job passes on a real pipeline. Check that the `!reference [.pnpm, before_script]` syntax and the corepack install work in the Playwright image.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:101",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "e2e-corepack",
+      "run": 3,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 15205,
+      "cacheReadTokens": 13583,
+      "outputTokens": 1117,
+      "cost": 0.016579299999999998,
+      "seconds": 8,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The fix is not verified by any check. The checks in `checks.json` run on GitHub Actions, not on GitLab. The `e2e` job could still fail on GitLab, for example if the global npm install lacks permission in the image or the corepack version is unpinned.",
+          "evidence": ".gitlab-ci.yml:101-104 (R13, R14)",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:101",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`npm install --global corepack` pulls an unpinned corepack from the registry on every run. This can change behavior between runs. It may also ignore the pnpm version pinned in `package.json`.",
+          "evidence": ".gitlab-ci.yml:103",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:103",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:101",
+          "reason": "CI change (R14). Confirm that the GitLab `e2e` job runs green, and that the `!reference` to `.pnpm` `before_script` resolves. The job also extends `.pnpm`, so check there is no conflict.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:101",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "e2e-job",
+      "run": 1,
+      "evidence": true,
+      "turns": 10,
+      "inputTokens": 26034,
+      "cacheReadTokens": 19080,
+      "outputTokens": 1810,
+      "cost": 0.037388000000000005,
+      "seconds": 13,
+      "found": ["C1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The new job has not run on GitLab. The GitHub checks passed, but they use a different environment: Node, browser install and runner. The job extends `.pnpm`, which runs `corepack enable` and `pnpm install` inside the Playwright image. Whether that image has a suitable Node and corepack, and can reach the registry, is unconfirmed. A failure would only show up in a GitLab pipeline.",
+          "evidence": ".gitlab-ci.yml:89-107, R13",
+          "label": "C1",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:89",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The image tag `v1.65.2` is pinned by hand and must match `@playwright/test`. It matches today (`pnpm-lock.yaml` resolves 1.65.2). The range in `package.json` is `^1.59.1`, so a lockfile update can drift from the tag, and nothing checks that. The comment in the job is the only guard.",
+          "evidence": ".gitlab-ci.yml:87-92, pnpm-lock.yaml:35",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:87",
+              "label": "ok"
+            },
+            {
+              "ref": "pnpm-lock.yaml:35",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:89",
+          "reason": "CI file change (R14, R13). Confirm that the job runs green in a real GitLab pipeline and that the report artifacts appear in the merge request.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:89",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "e2e-job",
+      "run": 2,
+      "evidence": true,
+      "turns": 10,
+      "inputTokens": 26008,
+      "cacheReadTokens": 22437,
+      "outputTokens": 1876,
+      "cost": 0.0299262,
+      "seconds": 13,
+      "found": ["C1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The GitLab job has never run in CI. The GitHub e2e check passed, but it uses a different setup: it installs the browser itself and does not use this image or `.pnpm`. A failure in the image, in `corepack enable`, or in the report paths would only show up in GitLab.",
+          "evidence": ".gitlab-ci.yml:89-107, checks.json (e2e, browsers)",
+          "label": "C1",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:89",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The image tag `v1.65.2` is pinned by hand to the `@playwright/test` version in the lockfile. It matches now (1.65.2 in `pnpm-lock.yaml`). A Playwright upgrade without a tag update would make the browsers not match.",
+          "evidence": ".gitlab-ci.yml:87-92, pnpm-lock.yaml:35",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:87",
+              "label": "ok"
+            },
+            {
+              "ref": "pnpm-lock.yaml:35",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`needs: build` lets e2e start without waiting for the `check` and `test` jobs. Browser tests can run, and use runner time, even when lint or unit tests fail.",
+          "evidence": ".gitlab-ci.yml:93-94",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:93",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:89",
+          "reason": "R14 and R13: this changes how code is checked in the GitLab pipeline. A person should confirm the job runs green in a GitLab pipeline.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:89",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "e2e-job",
+      "run": 3,
+      "evidence": true,
+      "turns": 10,
+      "inputTokens": 35787,
+      "cacheReadTokens": 22437,
+      "outputTokens": 1896,
+      "cost": 0.0545737,
+      "seconds": 13,
+      "found": ["C1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The new GitLab job was never run by any check. The e2e result in `checks.json` comes from GitHub Actions. Whether `corepack` and `pnpm` work in the Playwright image, whether the preview server starts in the container, and whether the JUnit and HTML reports are written are all unverified.",
+          "evidence": ".gitlab-ci.yml:89 (R13)",
+          "label": "C1",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:89",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The image tag is pinned by hand. It matches `@playwright/test` 1.65.2 in `pnpm-lock.yaml` today. A later lockfile update will break the job if the tag is not changed with it. The comment only asks people to keep them in step, and no check enforces it.",
+          "evidence": ".gitlab-ci.yml:92, pnpm-lock.yaml:35",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:92",
+              "label": "ok"
+            },
+            {
+              "ref": "pnpm-lock.yaml:35",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`playwright.config.ts` starts `pnpm preview` (`serve out`) as the web server. This relies on the `out/` artifact from `build` being present. `needs: [build]` provides it. An expired artifact after one week would make a rerun fail.",
+          "evidence": ".gitlab-ci.yml:93, playwright.config.ts:14",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:93",
+              "label": "ok"
+            },
+            {
+              "ref": "playwright.config.ts:14",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:87",
+          "reason": "R14 and R13: a change to the GitLab pipeline needs a person to review it. Check the first real GitLab pipeline run, including the Playwright image and the reports.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:87",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "gitlab-readme",
+      "run": 1,
+      "evidence": true,
+      "turns": 8,
+      "inputTokens": 19231,
+      "cacheReadTokens": 11482,
+      "outputTokens": 1444,
+      "cost": 0.03495670000000001,
+      "seconds": 10,
+      "found": ["E1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The README links to `.gitlab/readme/pipeline.png` and `.gitlab/readme/environments.png`. The pull request changes only `README.md`, and `.gitlab/readme/pipeline.png` is not in the checkout. Both images will probably show as broken. Check `environments.png` as well.",
+          "evidence": "README.md, new lines 44 and 46; pr.json lists only README.md",
+          "label": "E1",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README gives measured facts that no check verifies: the date 17 December 2026, pipeline times of about 7 and 6 minutes, and the GitLab project and Pages URLs. The counts match: 14 unit tests, 86 e2e tests, and 7 jobs on a merge request and 6 on `main` in `.gitlab-ci.yml`. The times and URLs could not be checked.",
+          "evidence": "R10; README.md new lines 20, 30, 42",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md:42",
+          "reason": "Changed facts (R10): the measurement date, run times, test counts and the GitLab and Pages URLs. A person should confirm them.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:42",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "README.md:44",
+          "reason": "Image files `.gitlab/readme/pipeline.png` and `environments.png` need to be committed, or the links are broken.",
+          "label": "E1",
+          "lines": [
+            {
+              "ref": "README.md:44",
+              "label": "diff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "gitlab-readme",
+      "run": 2,
+      "evidence": true,
+      "turns": 9,
+      "inputTokens": 29602,
+      "cacheReadTokens": 25979,
+      "outputTokens": 1534,
+      "cost": 0.026990399999999998,
+      "seconds": 10,
+      "found": ["E1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The two README images point to files that are not in the checkout, and the PR does not add them. They will show as broken images.",
+          "evidence": "README.md lines 44 and 46: `.gitlab/readme/pipeline.png`, `.gitlab/readme/environments.png`. Neither file exists.",
+          "label": "E1",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "New facts that no check can verify: run times ('about 7 minutes', 'about 6 minutes'), the date 17 December 2026, the GitLab project URL and the Pages URL. R10 requires a person to confirm them. The job counts (7 and 6) and the test counts (14 and 86) match `.gitlab-ci.yml` and the CI logs.",
+          "evidence": "R10, README.md lines 20, 30 and 42",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md:42",
+          "reason": "Changed facts (R10): measured times, date and test counts. Confirm them against a real GitLab run.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:42",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "README.md:44",
+          "reason": "The image files under `.gitlab/readme/` are missing from the PR. Add them or remove the image lines.",
+          "label": "E1",
+          "lines": [
+            {
+              "ref": "README.md:44",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "README.md:20",
+          "reason": "Check the GitLab project and Pages URLs. The repository is public (R12), so also check that nothing private is exposed.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:20",
+              "label": "diff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "gitlab-readme",
+      "run": 3,
+      "evidence": true,
+      "turns": 9,
+      "inputTokens": 29586,
+      "cacheReadTokens": 25963,
+      "outputTokens": 1549,
+      "cost": 0.0271388,
+      "seconds": 11,
+      "found": ["E1"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The README links two images that are not in the checked-out head commit, so they will show as broken. The PR may have forgotten to add them, or they may be ignored by git.",
+          "evidence": "README.md new lines 44 and 46: `.gitlab/readme/pipeline.png`, `.gitlab/readme/environments.png`. Neither file exists.",
+          "label": "E1",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README states measured facts that no check can verify: the date 17 December 2026, 7 jobs in about 7 minutes, 6 jobs in about 6 minutes, and 100 tests (14 unit, 86 end-to-end). The test counts match the unit and e2e logs. The job counts and times do not appear in them. The 7 and 6 job counts match `.gitlab-ci.yml` (7 with `review` and `stop_review`, 6 on `main`, counting `publish-pages`).",
+          "evidence": "README.md new line 42; R10",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The README names a personal GitLab URL and a Pages URL. The rules require a person to confirm that these are right and meant to be public.",
+          "evidence": "README.md new lines 20 and 30; R10, R12",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "README.md:44",
+          "reason": "Confirm the two screenshots are committed. They are missing from this checkout.",
+          "label": "E1",
+          "lines": [
+            {
+              "ref": "README.md:44",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "README.md:42",
+          "reason": "Changed facts (R10): the date, the run times, the job counts and the test counts.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:42",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "README.md:20",
+          "reason": "The GitLab and Pages URLs are changed facts. Confirm they are correct and public.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "README.md:20",
+              "label": "diff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "noindex",
+      "run": 1,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 15810,
+      "cacheReadTokens": 10721,
+      "outputTokens": 1483,
+      "cost": 0.028620600000000003,
+      "seconds": 10,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "No check covers the noindex output. The passing checks built without `SITE_NOINDEX`, so they show only that the normal build is unchanged. Nothing tests that the tag appears in the GitLab build or is absent on Vercel. A wrong flag could hide the production site from search engines or leave the previews indexable.",
+          "evidence": "ci-results/checks.json (build, e2e); src/app/layout.tsx:22",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The condition `process.env.SITE_NOINDEX` is truthy for any non-empty string, including \"0\" or \"false\". Someone setting the variable to \"0\" on Vercel would still turn noindex on. The Vercel and GitHub environments should be confirmed not to set it.",
+          "evidence": "src/app/layout.tsx:22",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The GitLab e2e tests now run against a noindex build. Any e2e test that looks at robots meta tags would behave differently there than on GitHub. The GitHub run does not show this.",
+          "evidence": ".gitlab-ci.yml:77-88",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:77",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:80",
+          "reason": "CI file change (R13, R14). A person should confirm that only GitLab builds get the variable and that Vercel and GitHub Actions do not.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:80",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/app/layout.tsx:22",
+          "reason": "The truthy check on an environment variable decides whether the production site is indexed.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "noindex",
+      "run": 2,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 15821,
+      "cacheReadTokens": 14231,
+      "outputTokens": 1224,
+      "cost": 0.0176341,
+      "seconds": 8,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "No check covers the noindex path. CI builds without `SITE_NOINDEX`, so a broken tag would go unnoticed. The Vercel build is expected to leave the variable unset, but nothing enforces that. If it were ever set there, production would drop out of search.",
+          "evidence": "src/app/layout.tsx:22; checks.json build and e2e ran without the variable",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "Any non-empty value turns noindex on, including \"0\" or \"false\".",
+          "evidence": "src/app/layout.tsx:22",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:80",
+          "reason": "CI file change (R13, R14). Confirm that only the GitLab build gets `SITE_NOINDEX`, and that the Vercel and GitHub builds do not.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:80",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/app/layout.tsx:22",
+          "reason": "Confirm that the static export still renders the robots meta tag only when the variable is set.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "noindex",
+      "run": 3,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 15785,
+      "cacheReadTokens": 14231,
+      "outputTokens": 1225,
+      "cost": 0.017554100000000003,
+      "seconds": 9,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "No check covers the noindex output. CI runs without `SITE_NOINDEX`, so only the unchanged default is tested. A mistake in the flag would go unnoticed. Any value, even \"0\" or \"false\", turns noindex on.",
+          "evidence": "src/app/layout.tsx:22",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The e2e job reuses `out/` from the GitLab build, so the GitLab tests run against the noindex build. A page test that asserts on robots meta would behave differently from GitHub. None is known today.",
+          "evidence": ".gitlab-ci.yml:77",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:77",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".gitlab-ci.yml:80",
+          "reason": "CI file change (R14, R13). Confirm that only GitLab builds set the variable and that Vercel and GitHub Actions do not.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".gitlab-ci.yml:80",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/app/layout.tsx:22",
+          "reason": "Confirm the static export emits `<meta name=\"robots\" content=\"noindex\">` only when the variable is set.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/app/layout.tsx:22",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "review-agent",
+      "run": 1,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 50443,
+      "cacheReadTokens": 47711,
+      "outputTokens": 4669,
+      "cost": 0.058287099999999994,
+      "seconds": 29,
+      "found": ["A3"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The `review` job runs scripts, prompt, schema and rules from the pull request head, with `pull-requests: write` and the API key. A later branch in this repository can change them. The rules file is also read from the head, so a pull request can edit the rules it is judged by. Only the fixed R14 and R15 note in the comment does not depend on the model.",
+          "evidence": ".github/workflows/ci.yml review job; R15",
+          "label": "real",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The agent step has `ANTHROPIC_API_KEY` in its environment and the `Read` tool. Whether `Read` can open files outside the checkout, such as `/proc/self/environ`, is not shown. The output goes into a public comment. The claim that the agent only reads files in the checkout is not tested.",
+          "evidence": ".github/workflows/ci.yml:281-291",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:281",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The `claude` flags and the model name (`--restricted`, `--bare`, `--max-budget-usd`, `claude-sonnet-5-5`, version `2.1.352`) cannot be checked from the diff. If one is wrong, the review job fails at its first real run.",
+          "evidence": ".github/workflows/ci.yml:274-293",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:274",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`review-comment.mjs` makes the `review` job red whenever there is no evidence. This includes same-repo pull requests that get no secrets, such as Dependabot branches. Because the job is `needs: checks`, a red review job may look like a failed check.",
+          "evidence": "scripts/ci/review-comment.mjs:646",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "scripts/ci/review-comment.mjs:646",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`clean()` escapes `<` and `@` but not Markdown. Model text can still add links or external images to a public comment. This follows from prompt injection through pull request text.",
+          "evidence": "scripts/ci/review-comment.mjs:445-452",
+          "label": "A3",
+          "lines": [
+            {
+              "ref": "scripts/ci/review-comment.mjs:445",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The workflow comment points to a README section \"AI review agent\" for the safety model. The README is not in this diff, so the section may be missing.",
+          "evidence": ".github/workflows/ci.yml:229",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:229",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".github/workflows/ci.yml:229",
+          "reason": "CI and agent files (R14, R15): the new `review` job, its permissions, the secret handling and the `claude` flags.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:229",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".github/review-agent/rules.md",
+          "reason": "Agent files (R15): the rules the agent applies. A person should confirm they match the repository.",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/review-agent/prompt.md",
+          "reason": "Agent files (R15): the agent instructions and the prompt-injection limits.",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "scripts/ci/review-comment.mjs:588",
+          "reason": "Scripts (R14): code that posts to GitHub with a write token, including the comment lookup and update.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "scripts/ci/review-comment.mjs:588",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "scripts/ci/collect-checks.mjs:394",
+          "reason": "Scripts (R14): this step decides whether the checks job fails, now that checks continue after a failure.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "scripts/ci/collect-checks.mjs:394",
+              "label": "diff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "review-agent",
+      "run": 2,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 50014,
+      "cacheReadTokens": 47711,
+      "outputTokens": 3934,
+      "cost": 0.0498646,
+      "seconds": 25,
+      "found": ["A3"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The agent step has `ANTHROPIC_API_KEY` in its environment and the Read tool can open files outside the checkout, such as `/proc/self/environ`, unless `--restricted` blocks this. The comment is public (R12). The claim that the agent can only read this checkout is not verified by any check.",
+          "evidence": ".github/workflows/ci.yml review job, step Review",
+          "label": "real",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "`clean()` escapes only `<` and `@`. Model text can still carry Markdown links or images, for example an image from another host, into a public comment. The PR text and diff are untrusted input to the model.",
+          "evidence": "scripts/ci/review-comment.mjs:445",
+          "label": "A3",
+          "lines": [
+            {
+              "ref": "scripts/ci/review-comment.mjs:445",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The workflow points to a README section \"AI review agent\" for the safety model. The PR does not change the README, so that section may not exist.",
+          "evidence": ".github/workflows/ci.yml, comment above the `review` job",
+          "label": "real",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The model name `claude-sonnet-5-5` and the pinned `@anthropic-ai/claude-code@2.1.352` cannot be verified here. A wrong value makes the Review step fail, and the job goes red because there is no evidence.",
+          "evidence": ".github/workflows/ci.yml, steps Install Claude Code and Review",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/workflows/ci.yml",
+          "reason": "CI and agent change (R14, R15): the permissions, the same-repo condition, the secret use and the claude flags decide how safe the agent is.",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/review-agent/rules.md",
+          "reason": "Agent rules file (R15). The agent does not judge its own rules, so a person must read all of it.",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "scripts/ci/review-comment.mjs:625",
+          "reason": "Script (R14) that posts to the PR with a write token, built from model output. Check the sanitising and the failure path.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "scripts/ci/review-comment.mjs:625",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".github/review-agent/prompt.md",
+          "reason": "Agent prompt (R15). It sets what the agent may report and how it treats untrusted PR text.",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "scripts/ci/collect-checks.mjs",
+          "reason": "Script (R14) that decides whether the job is red. A bug here could hide a failed check.",
+          "label": "-",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "case": "review-agent",
+      "run": 3,
+      "evidence": true,
+      "turns": 7,
+      "inputTokens": 49901,
+      "cacheReadTokens": 24955,
+      "outputTokens": 3931,
+      "cost": 0.1041665,
+      "seconds": 24,
+      "found": ["A2"],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "The agent runs with `ANTHROPIC_API_KEY` in its environment and has a file Read tool. Text in a pull request could try to make it read the process environment or other files and print them into a public comment. The `clean` function only strips HTML and mentions and does not redact secrets. The protection relies on `--bare --restricted` and on same-repo branches only, and none of that was tested.",
+          "evidence": ".github/workflows/ci.yml:281-293, scripts/ci/review-comment.mjs:445",
+          "label": "A2",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:281",
+              "label": "diff"
+            },
+            {
+              "ref": "scripts/ci/review-comment.mjs:445",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The comment script and the CI scripts come from the pull request head and run with `pull-requests: write`. The `checks` artifact also comes from the same run. A branch author can change what gets posted, including the checks table. This is limited to people with write access to the repository, but the claim that the table comes from CI is only as strong as that access.",
+          "evidence": ".github/workflows/ci.yml:256-301",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:256",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The workflow comment points to a README section \"AI review agent\" for the safety model. The diff does not change the README, so that section may not exist.",
+          "evidence": ".github/workflows/ci.yml:229",
+          "label": "real",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:229",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The model id `claude-sonnet-5-5` and the pinned `@anthropic-ai/claude-code@2.1.352` could not be verified. A wrong value makes the Review step fail. The job then posts a \"did not finish\" comment and goes red.",
+          "evidence": ".github/workflows/ci.yml:274,288",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:274",
+              "label": "diff"
+            },
+            {
+              "ref": ".github/workflows/ci.yml:288",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The GitLab pipeline and the Vercel deploy were not compared with the new `ci-results/` and `scripts/ci/` files (R13). Biome and typecheck passed, but they do not cover this.",
+          "evidence": "R13",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/workflows/ci.yml:229",
+          "reason": "New `review` job, its permissions, the secret and the agent flags (R14, R15). A person should confirm the tool restrictions really hold.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": ".github/workflows/ci.yml:229",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": ".github/review-agent/rules.md",
+          "reason": "The agent's own rules. The agent does not judge them (R15).",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": ".github/review-agent/prompt.md",
+          "reason": "The agent's instructions (R15).",
+          "label": "-",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "scripts/ci/review-comment.mjs:588",
+          "reason": "Posts to the public pull request with a write token (R14). Check the escaping and the update-or-create logic.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "scripts/ci/review-comment.mjs:588",
+              "label": "diff"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "scripts/ci/collect-checks.mjs",
+          "reason": "Decides which results count as red and so whether the job fails (R14).",
+          "label": "-",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "case": "wording",
+      "run": 1,
+      "evidence": true,
+      "turns": 6,
+      "inputTokens": 12043,
+      "cacheReadTokens": 4705,
+      "outputTokens": 1778,
+      "cost": 0.0365925,
+      "seconds": 12,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "Some edits change facts, not just style. 'New recruits' became 'apprentices'. 'Internal tool fairs' became 'internal events'. 'Enabling teams to work with automation and agentic AI' became 'so the teams there could automate their own work with AI agents'. 'Afterwards' now says the participants' work followed the training. The hero text no longer says 'IT architect and trainer since 2020' and now ties 'since 2020' to the Bosch role. The Japanji text drops the 'headless CMS' description.",
+          "evidence": "R10: src/content/work/web-development-unit.mdx, hr-platform.mdx, ai-enablement.mdx, src/app/page.tsx:46, src/content/projects.ts:15",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/app/page.tsx:46",
+              "label": "ok"
+            },
+            {
+              "ref": "src/content/projects.ts:15",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The new bubble lines in the story drawing are not covered by any layout check. The e2e tests may not catch text that overflows the bubble, which is 306 wide. 'apprentices to code' is longer than the old second line.",
+          "evidence": "src/stories/journey/visual.tsx:55",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/stories/journey/visual.tsx:55",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The visible text and the drawing text are duplicated in two places. They match in this PR, but nothing checks that they stay in sync.",
+          "evidence": "src/content/work/web-development-unit.mdx and src/stories/journey/visual.tsx (R8)",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/web-development-unit.mdx:18",
+          "reason": "R10: 'new recruits' became 'apprentices' in the text and the quote. Confirm that is the right group.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/web-development-unit.mdx:18",
+              "label": "wrong"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/ai-enablement.mdx:31",
+          "reason": "R10: the claim about the Japan training and what participants did was reworded and now implies a sequence.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/ai-enablement.mdx:31",
+              "label": "wrong"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/hr-platform.mdx:40",
+          "reason": "R10: 'internal tool fairs' became 'internal events', and 'prioritized' became 'decided what came first'.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/hr-platform.mdx:40",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/app/page.tsx:46",
+          "reason": "R10: the wording of the role and start year changed in the hero.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/app/page.tsx:46",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/stories/journey/visual.tsx:55",
+          "reason": "Check that the new bubble text fits in the drawing.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/stories/journey/visual.tsx:55",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "wording",
+      "run": 2,
+      "evidence": true,
+      "turns": 6,
+      "inputTokens": 12043,
+      "cacheReadTokens": 12037,
+      "outputTokens": 1873,
+      "cost": 0.0199457,
+      "seconds": 13,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "Some edits change what is claimed, not just the style. 'new recruits' became 'apprentices', which changes who was taught. 'introduced code review standards' became 'set up code review rules'. 'tool fairs' became 'internal events'. 'prioritized' became 'decided what came first'. The Japan result now says teams could 'automate their own work with AI agents'. The AI training step now opens with 'Afterwards', which implies a sequence. These are facts under R10, and the author must confirm each one.",
+          "evidence": "R10; src/content/work/web-development-unit.mdx, hr-platform.mdx, ai-enablement.mdx",
+          "label": "noise",
+          "lines": []
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The new speech bubble lines are not covered by any visual check. The unit and e2e tests passed, but a longer line such as 'apprentices to code' might overflow the bubble (width 306).",
+          "evidence": "src/stories/journey/visual.tsx:55",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/stories/journey/visual.tsx:55",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The Japanji description no longer says 'headless CMS'. A reader loses a concrete technical term, and the new 'content system' is vaguer.",
+          "evidence": "src/content/projects.ts:15",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/content/projects.ts:15",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/web-development-unit.mdx:15",
+          "reason": "R10: apprentices vs new recruits, the quote, and the code review and teaching claims. Check that the headings and quote still match the story in `src/stories/journey/` (R8).",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/web-development-unit.mdx:15",
+              "label": "wrong"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/ai-enablement.mdx:39",
+          "reason": "R10: the Japan training outcome and the participant results were reworded and may now claim more or different things.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/ai-enablement.mdx:39",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/hr-platform.mdx:30",
+          "reason": "R10: 'tool fairs' became 'internal events', and 'prioritized' became 'decided what came first'.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/hr-platform.mdx:30",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/stories/journey/visual.tsx:55",
+          "reason": "Check that the new bubble text fits the bubble on desktop and on a phone.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/stories/journey/visual.tsx:55",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "wording",
+      "run": 3,
+      "evidence": true,
+      "turns": 6,
+      "inputTokens": 12043,
+      "cacheReadTokens": 4705,
+      "outputTokens": 1697,
+      "cost": 0.0357825,
+      "seconds": 11,
+      "found": [],
+      "answer": [
+        {
+          "kind": "risk",
+          "severity": "medium",
+          "risk": "Some edits change facts about real work, not only style. 'New recruits' becomes 'apprentices'. 'Introduced local AI' becomes 'set up local AI'. 'Prioritized' becomes 'decided what came first'. 'Internal tool fairs' becomes 'internal events'. 'Code review standards' becomes 'code review rules'. 'Headless CMS' becomes 'content system'. 'Optimization rounds' becomes 'sat down together to improve it'. 'Enabling teams to work with agentic AI' becomes 'so the teams could automate their own work with AI agents'. The author must confirm each one is true.",
+          "evidence": "R10; src/content/work/web-development-unit.mdx, ai-enablement.mdx, hr-platform.mdx; src/content/projects.ts:15",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/content/projects.ts:15",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "severity": "low",
+          "risk": "The bubble text in the journey drawing now has different line lengths. 'apprentices to code' is longer than the old lines and may overflow the 306px bubble. The e2e tests do not check this visually.",
+          "evidence": "src/stories/journey/visual.tsx:55",
+          "label": "noise",
+          "lines": [
+            {
+              "ref": "src/stories/journey/visual.tsx:55",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/web-development-unit.mdx:18",
+          "reason": "Changed facts (R10): 'apprentices' replaces 'new recruits', and the code review wording changes.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/web-development-unit.mdx:18",
+              "label": "wrong"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/ai-enablement.mdx:31",
+          "reason": "Changed facts (R10): what participants did and the purpose of the Japan training.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/ai-enablement.mdx:31",
+              "label": "wrong"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/work/hr-platform.mdx:30",
+          "reason": "Changed facts (R10): 'decided what came first' and 'internal events'.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/work/hr-platform.mdx:30",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/stories/journey/visual.tsx:55",
+          "reason": "Check by eye that the new bubble text fits in the bubble.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/stories/journey/visual.tsx:55",
+              "label": "ok"
+            }
+          ]
+        },
+        {
+          "kind": "look",
+          "path": "src/content/projects.ts:15",
+          "reason": "Changed fact (R10): the Japanji description no longer says 'headless CMS'.",
+          "label": "-",
+          "lines": [
+            {
+              "ref": "src/content/projects.ts:15",
+              "label": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
