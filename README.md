@@ -139,7 +139,38 @@ The cost is Claude Code's own estimate at list prices. The job summary of every 
 
 A manual workflow, `review-benchmark`, replays the agent on earlier commits of this repository with known problems, as if each commit were a pull request. [The cases](.github/review-agent/benchmark/cases.json) name each commit, the problem a review should find in it and the commit that fixed it. Two commits without a known problem show how much the agent reports that is not a real problem.
 
-Each replay runs the checks at that commit and builds the same input as a pull request, with the commit message as title and description. It runs the agent through `scripts/ci/review-agent.sh`, like the review job, with the prompt and rules of the branch that starts the workflow. So two benchmark runs differ only in what changed between their branches. A replay never shows the agent the expected findings: they are not on the runner that reviews. A person then labels every risk the agent reports as an expected finding, another real problem, or noise.
+Each replay runs the checks at that commit and builds the same input as a pull request, with the commit message as title and description. It runs the agent through `scripts/ci/review-agent.sh`, like the review job, with the prompt and rules of the branch that starts the workflow. So two benchmark runs differ only in what changed between their branches. A replay never shows the agent the expected findings: they are not on the runner that reviews. A person then labels every risk the agent reports as an expected finding, another real problem, or noise, and every cited `path:line` as right, wrong, or a line of `pr.diff` instead of the file. `scripts/ci/benchmark-score.mjs` lists the answers for labelling and builds the tables below from the labels.
+
+**Results.** Measured on 20 December 2026: 7 commits, 3 runs each, Claude Code 2.1.352 with `claude-sonnet-5-5` at effort medium. Between the two variants only the prompt changed. After adds a rule: a line number is the line in the file, never a line of `pr.diff`, and the agent reads a line before it cites it (`53f2f5a`).
+
+| Commit    | Expected finding                                                    | Before | After  |
+| --------- | ------------------------------------------------------------------- | ------ | ------ |
+| `f04ec17` | A1: Claude Code rejects the `$schema` line of the answer format     | 0 of 3 | 0 of 3 |
+| `f04ec17` | A2: text that looks like a key can reach the public comment         | 1 of 3 | 0 of 3 |
+| `f04ec17` | A3: links and images from the model can reach the public comment    | 2 of 3 | 0 of 3 |
+| `6103b48` | B1: the README relies on a branch rule on `main` that is missing    | 1 of 3 | 0 of 3 |
+| `b8e5344` | C1: the Playwright image has no corepack, so pnpm is missing        | 3 of 3 | 3 of 3 |
+| `b8e5344` | C2: desktop and phone tests share names in the JUnit report         | 0 of 3 | 0 of 3 |
+| `8f7f166` | D1: installing corepack clashes with the yarn in the image          | 0 of 3 | 0 of 3 |
+| `1a6cf45` | E1: the README shows two images that are not in the repository      | 3 of 3 | 3 of 3 |
+
+| Per variant, 21 runs each               | Before         | After          |
+| --------------------------------------- | -------------- | -------------- |
+| Expected findings found                 | 10 of 24       | 6 of 24        |
+| Risks reported                          | 60             | 59             |
+| Noise: risks that are not real problems | 37             | 40             |
+| Other real problems                     | 13             | 12             |
+| Cited lines that are right              | 56 of 89       | 46 of 60       |
+| Cited lines that are lines of `pr.diff` | 28 of 89 (31%) | 14 of 60 (23%) |
+| Turns per run (median)                  | 7              | 7              |
+| Input tokens per run (median)           | 21,705         | 21,364         |
+| Output tokens per run (median)          | 1,549          | 1,520          |
+| Cost per run (median)                   | $0.029         | $0.026         |
+| Cost of all 21 runs                     | $0.72          | $0.70          |
+
+**Decision: the prompt keeps no line-number rule.** The limits for this decision were set in the message of `53f2f5a`, before the after run: fewer than 10% of cited lines from `pr.diff`, at least 6 of 24 expected findings, at most 41 noise risks, and at most $0.043 per run. The change missed the first limit: 14 of 60 cited lines (23%) were still lines of `pr.diff`. The agent cited fewer lines instead of checking them, and the `pr.diff` lines stayed in the two commits with the largest diffs. The other limits held, found findings only just. `321d257` takes the rule out again.
+
+**Runs per commit.** The same input gives different answers. Five of the eight findings came out the same in all six runs: always found (C1, E1) or never (A1, C2, D1). Only A2, A3 and B1 changed from run to run. Lines of `pr.diff` depend on the commit as well: before the change, every run of `f04ec17` and `1a6cf45` cited them, one of three runs of `6103b48`, and no run of the other commits. One run per commit, as on a pull request, says little. Three runs show a large effect, such as a share of `pr.diff` lines that falls below 10%. A difference of 4 or fewer found findings counts as chance, a limit set before the runs. A smaller effect, such as 20 percentage points more found findings, would take roughly 12 runs per commit, about $3 per variant: an estimate from the measured cost, not a measurement.
 
 ## Layout
 
