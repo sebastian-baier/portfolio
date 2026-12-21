@@ -28,7 +28,7 @@ export const skills: { title: string; text: string; href: string; icon: SkillIco
   },
   {
     title: 'Building and leading teams',
-    text: 'A web development unit I started on my own initiative. Line manager for currently 20 IT apprentices, up to 35 at times, with feedback talks and goal setting, and technical coach for the developers.',
+    text: 'A web development unit I started on my own initiative. I am technical coach for its developers. I am also line manager for currently 20 IT apprentices, up to 35 at times, with feedback talks and goal setting.',
     href: '/work/web-development-unit/',
     icon: 'leading',
   },
