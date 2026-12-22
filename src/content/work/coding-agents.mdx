@@ -3,7 +3,7 @@ export const meta = {
   outcome:
     'Several AI coding agents work on my Japanese learning app at the same time. I approve every change, a guard checks everything they do, and other agents check their work against real data.',
   hook: 'AI writes, I approve',
-  card: 'My part: the whole setup. Where I approve, what agents may do without asking, and how other agents check their work. Built alone with Claude Code.',
+  card: 'My part: the whole setup. Where I approve, what agents may do without asking, and how other agents check their work. Built alone with Claude Code. Plus an AI review agent in the CI of this website, baier.codes.',
   story: 'agents',
   facts: [
     { label: 'Project', value: 'Japanji, my Japanese learning app' },
@@ -109,6 +109,32 @@ Running four reviewers at once hit my usage limit. So in the second round, one a
 
 </ScrollStory>
 
+## A review agent for this website
+
+Everything above is about Japanji. This part is about the code of this website, and its [README on GitHub](https://github.com/sebastian-baier/portfolio#ai-review-agent) has every detail.
+
+A pull request asks to put a change into the main version of the code, and CI runs all checks on it automatically. On every pull request to this website’s code on GitHub, an AI agent runs after the checks. It leaves one comment with evidence: what changed, the result of every check, the risks that remain and where a person should look.
+
+<Screenshot
+  src="/images/pr-evidence.png"
+  alt="The agent’s comment, titled PR evidence: a short summary, a table of eight checks that all passed, and a note that a person reviews this pull request."
+  width={1277}
+  height={752}
+  caption="The agent’s comment on the pull request that added it. A run costs a few cents."
+/>
+
+The check results come from CI, not from the model. If a script can check it reliably, I don’t pay an agent for it. The agent never approves, pushes or merges, and I decide whether a change goes in.
+
+The limits come from how CI starts the agent, not from the prompt. The agent can only read files, holds no key to GitHub and can’t run commands, go online or use other tools through MCP. It ignores settings and rule files from a pull request, text in a pull request counts as data, and pull requests from other people’s copies of the code never reach it.
+
+Anyone who can push here could also change the agent’s rules, and that is only me. So it protects against mistakes and against text in a pull request, not against people who can push. The agent named this limit itself in its first review.
+
+### Testing the reviewer
+
+I replayed earlier commits of this website with known problems as if they were pull requests, three runs each. The agent often took line numbers from the list of changes instead of the file, so I added a rule and set a limit before the next run: under 10% of line numbers from the list of changes. It only went down to 23%, so I took the rule out again.
+
+What I learned: the same agent, run twice on the same commits, found 10 and then 7 of 24 known problems. So one run per change says little, and three runs only show big effects. Claude Code and I labelled the results together and knew which prompt was which, so the counts are a judgement.
+
 <Decisions
   items={[
     {
@@ -128,6 +154,12 @@ Running four reviewers at once hit my usage limit. So in the second round, one a
       insteadOf: 'four reviewer agents at once',
       why: 'Four agents at once hit the usage limit. One agent playing all four costs about a quarter.',
       price: 'The four views are less independent. That is why round one still uses four agents.',
+    },
+    {
+      choice: 'Limits set before the run, and the rule out again when it missed them',
+      insteadOf: 'keeping the rule because the number went down',
+      why: 'The main limit: under 10% of line numbers from the list of changes. The rule only brought it down to 23%.',
+      price: 'The agent still often gives wrong line numbers.',
     },
   ]}
 />
