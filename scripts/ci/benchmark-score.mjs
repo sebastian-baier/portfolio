@@ -7,8 +7,8 @@
 //     prints every risk, place and cited line, and adds the keys to <folder>/labels.json
 //   node scripts/ci/benchmark-score.mjs results <artifact folder> > <results.json>
 //     joins answers, labels, usage and agent version into one file
-//   node scripts/ci/benchmark-score.mjs table <before.json> [<after.json>]
-//     prints the tables for the README
+//   node scripts/ci/benchmark-score.mjs table [Name=]<results.json>...
+//     prints the tables for the README, one column per results file
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -294,8 +294,22 @@ export function renderTables(cases, variants) {
   return `${findings}\n\n${perVariant}\n`;
 }
 
+/**
+ * The variants of the table command, one column each: "Name=results.json", or just the file,
+ * which is then called Before or After by its place.
+ * @param {string[]} args
+ */
+export function variantArgs(args) {
+  return args.map((arg, index) => {
+    const split = arg.indexOf('=');
+    return split > 0
+      ? { name: arg.slice(0, split), file: arg.slice(split + 1) }
+      : { name: index ? 'After' : 'Before', file: arg };
+  });
+}
+
 function main() {
-  const [command, first, second] = process.argv.slice(2);
+  const [command, first, ...rest] = process.argv.slice(2);
   const cases = JSON.parse(readFileSync(CASES_FILE, 'utf8')).cases;
   if (command === 'list' && first) return list(first);
   if (command === 'results' && first) {
@@ -304,13 +318,14 @@ function main() {
     return console.log(JSON.stringify({ agent, runs }, null, 2));
   }
   if (command === 'table' && first) {
-    const variants = [first, second]
-      .filter(Boolean)
-      .map((file, index) => ({ name: index ? 'After' : 'Before', ...readJson(file, {}) }));
+    const variants = variantArgs([first, ...rest]).map(({ name, file }) => {
+      if (!existsSync(file)) throw new Error(`No such results file: ${file}`);
+      return { name, ...JSON.parse(readFileSync(file, 'utf8')) };
+    });
     return console.log(renderTables(cases, variants));
   }
   throw new Error(
-    'Usage: node scripts/ci/benchmark-score.mjs list|results <artifact folder>, or table <before.json> [<after.json>]',
+    'Usage: node scripts/ci/benchmark-score.mjs list|results <artifact folder>, or table [Name=]<results.json>...',
   );
 }
 
