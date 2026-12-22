@@ -9,6 +9,7 @@ import {
   renderTables,
   scoreRuns,
   summarize,
+  variantArgs,
 } from '../../scripts/ci/benchmark-score.mjs';
 
 const read = (file: string) => readFileSync(file, 'utf8');
@@ -211,6 +212,16 @@ describe('scoreRuns and summarize', () => {
       '| Cited lines that are lines of `pr.diff` | 1 of 2 (50%) | 1 of 2 (50%) |',
     );
     expect(tables).toMatch(/\| Cost per run \(median\) +\| \$0\.040 +\| \$0\.040 +\|/);
+  });
+});
+
+describe('variantArgs', () => {
+  it('names each column by Name=file, or Before and After by its place', () => {
+    expect(variantArgs(['b.json', 'Before again=c.json', 'a.json'])).toEqual([
+      { name: 'Before', file: 'b.json' },
+      { name: 'Before again', file: 'c.json' },
+      { name: 'After', file: 'a.json' },
+    ]);
   });
 });
 
