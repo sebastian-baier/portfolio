@@ -346,7 +346,7 @@ const brain = [
   },
   {
     caption:
-      'Claude Code drafted the prompt, docs and test notes. I reviewed every rule and every diff.',
+      'Claude Code drafted the prompt, docs and sample notes. I reviewed every rule and every diff.',
     drawing: (
       <Panel>
         <g {...show(2)}>
